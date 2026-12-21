@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Gochi_Hand, Lexend } from 'next/font/google';
 import Link from 'next/link';
+import { Menu } from '@/components/Menu';
 import { REPO_URL, tags, version } from '@/lib/content';
 import './globals.css';
 
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   description: 'API de empréstimo de livros com fila de reserva. Execute as rotas e veja a disputa pelo último exemplar.',
 };
 
-const link = 'block px-2 py-1 text-sm font-semibold underline-offset-4 hover:underline';
+const link = 'block px-2 py-2.5 text-sm font-semibold underline-offset-4 hover:underline lg:py-1';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -22,21 +23,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Pular para o conteúdo
         </a>
         <div className="mx-auto max-w-6xl px-4 py-6 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10">
-          <header className="mb-8 lg:sticky lg:top-6 lg:self-start">
+          <header className="mb-8 grid grid-cols-[1fr_auto] content-start lg:sticky lg:top-6 lg:block lg:self-start">
             <Link href="/" className="font-hand text-4xl">
               tombo
             </Link>
-            <p className="text-xs text-muted">API v{version}</p>
-            <nav aria-label="Seções" className="mt-4">
-              <ul className="flex flex-wrap gap-1 lg:flex-col">
+            <p className="col-start-1 text-xs text-muted">API v{version}</p>
+            <Menu>
                 <li><Link className={link} href="/">Visão geral</Link></li>
                 <li><Link className={link} href="/demo">Simulação</Link></li>
                 {tags.map((tag) => (
                   <li key={tag.slug}><Link className={link} href={`/api/${tag.slug}`}>{tag.name}</Link></li>
                 ))}
                 <li><a className={link} href={REPO_URL}>Código no GitHub</a></li>
-              </ul>
-            </nav>
+            </Menu>
           </header>
           <main id="conteudo" className="min-w-0 space-y-8">{children}</main>
         </div>
