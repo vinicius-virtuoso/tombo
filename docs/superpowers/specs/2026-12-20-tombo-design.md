@@ -1,6 +1,6 @@
 # Tombo: design
 
-Data: 2026-12-20. Estado: **aguardando aprovação do documento**.
+Data: 2026-12-20. Estado: **aprovado** em 2026-12-20.
 
 Marcação usada: **[aprovado]** = escolhido ou confirmado pelo Vinicius na conversa; **[proposta]** = definido ao escrever, ainda sem confirmação; **[aberto]** = precisa de medição ou decisão.
 
@@ -139,7 +139,7 @@ Erros no formato `{ code, message }`. Listas com `limit`/`offset`. JWT de acesso
 
 - **Simulação:** `POST /demo/runs` cria um livro novo com um único exemplar e devolve o id e 10 tokens curtos de alunos de demonstração. O navegador dispara 10 pedidos reais ao mesmo tempo. Resultado esperado: **1 `ready` e 9 `waiting`, posições 1 a 9** (não são erros 409, como o esboço da conversa sugeria). Cada execução usa seu próprio livro, então um visitante não atrapalha o outro.
 - **Limite de requisições:** por usuário autenticado; sem token, por IP (atrás do proxy do Render). Assim os 10 pedidos da simulação não são barrados.
-- **Privacidade [aberto, ver seção 14]:** cadastro desabilitado na demonstração, para nenhum dado real de visitante ser guardado ou exibido. A rota continua documentada e responde 403 ali.
+- **Privacidade [aprovado]:** cadastro desabilitado na demonstração, para nenhum dado real de visitante ser guardado ou exibido. A rota continua documentada e responde 403 ali.
 - **Contas públicas:** alunos e um bibliotecário de demonstração. Os dados voltam ao seed de hora em hora, com ids fixos.
 - **CORS:** só a origem da documentação (configurável, para o futuro frontend).
 
@@ -185,7 +185,7 @@ Consequência: **com a API dormindo, varredura e reset param.** Ao acordar, a pr
 
 ## 14. Pendências do Vinicius
 
-1. Confirmar o **cadastro desabilitado na demonstração** (alternativa: liberar e mascarar os e-mails).
+1. Cadastro desabilitado na demonstração: **[aprovado]**.
 2. Redis: decidir depois da medição.
 
 ## 15. Fica a cargo da implementação
