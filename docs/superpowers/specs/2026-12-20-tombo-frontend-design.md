@@ -1,6 +1,6 @@
 # Tombo: design do frontend
 
-Data: 2026-12-20. Estado: **aprovado** em 2026-12-20. Implementado no branch `feat/web`, não publicado.
+Data: 2026-12-20. Estado: **aprovado** em 2026-12-20. Implementado e publicado em 2026-12-21.
 
 Marcação: **[aprovado]** = dito ou confirmado pelo Vinicius; **[proposta]** = definido ao escrever, sem confirmação; **[aberto]** = a decidir.
 
