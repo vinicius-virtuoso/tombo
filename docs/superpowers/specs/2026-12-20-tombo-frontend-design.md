@@ -1,6 +1,6 @@
 # Tombo: design do frontend
 
-Data: 2026-12-20. Estado: **aguardando aprovação do documento**. Nada implementado.
+Data: 2026-12-20. Estado: **aprovado** em 2026-12-20. Nada implementado.
 
 Marcação: **[aprovado]** = dito ou confirmado pelo Vinicius; **[proposta]** = definido ao escrever, sem confirmação; **[aberto]** = a decidir.
 
