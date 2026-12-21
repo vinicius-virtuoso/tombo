@@ -1,9 +1,11 @@
 import { Test } from '@nestjs/testing';
 import { NestExpressApplication } from '@nestjs/platform-express';
+import { sql } from 'drizzle-orm';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
 import { loadEnv } from '../src/common/env';
+import { Db, DB } from '../src/db/db';
 import { TEST_DATABASE_URL } from './test-env';
 
 export async function createTestApp(overrides: Record<string, string> = {}) {
@@ -18,7 +20,10 @@ export async function createTestApp(overrides: Record<string, string> = {}) {
   const app = moduleRef.createNestApplication<NestExpressApplication>({ logger: false });
   configureApp(app, env);
   await app.init();
-  return { app, env, http: request(app.getHttpServer()) };
+  return { app, env, db: app.get<Db>(DB), http: request(app.getHttpServer()) };
 }
 
 export type TestApp = Awaited<ReturnType<typeof createTestApp>>;
+
+export const resetDb = (db: Db) =>
+  db.execute(sql`truncate users, books, copies, reservations, loans, outbox, demo_state restart identity cascade`);

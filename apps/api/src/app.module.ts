@@ -1,8 +1,9 @@
-import { Controller, DynamicModule, Get, Global, Module } from '@nestjs/common';
+import { Controller, DynamicModule, Get, Global, Inject, Module, OnApplicationShutdown } from '@nestjs/common';
 import { APP_PIPE } from '@nestjs/core';
 import { ZodValidationPipe } from 'nestjs-zod';
 import { Clock, SystemClock } from './common/clock';
 import { Env, ENV } from './common/env';
+import { createDb, Db, DB } from './db/db';
 
 @Controller()
 class HealthController {
@@ -14,15 +15,22 @@ class HealthController {
 
 @Global()
 @Module({})
-class CoreModule {
+class CoreModule implements OnApplicationShutdown {
+  constructor(@Inject(DB) private readonly db: Db) {}
+
+  async onApplicationShutdown() {
+    await this.db.$client.end();
+  }
+
   static forRoot(env: Env): DynamicModule {
     return {
       module: CoreModule,
       providers: [
         { provide: ENV, useValue: env },
         { provide: Clock, useClass: SystemClock },
+        { provide: DB, useFactory: () => createDb(env.DATABASE_URL) },
       ],
-      exports: [ENV, Clock],
+      exports: [ENV, Clock, DB],
     };
   }
 }

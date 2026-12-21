@@ -1,4 +1,5 @@
 import { Client } from 'pg';
+import { createDb, migrateDb } from '../src/db/db';
 import { TEST_DATABASE_URL } from './test-env';
 
 export default async function globalSetup() {
@@ -11,4 +12,8 @@ export default async function globalSetup() {
   await client.query(`DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`);
   await client.query(`CREATE DATABASE "${name}"`);
   await client.end();
+
+  const db = createDb(TEST_DATABASE_URL);
+  await migrateDb(db);
+  await db.$client.end();
 }
