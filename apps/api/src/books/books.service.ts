@@ -13,6 +13,7 @@ import { AddCopyDto, BookQueryDto, CreateBookDto, UpdateBookDto, UpdateCopyDto }
 const notFound = (message: string) => new AppError(404, 'NOT_FOUND', message);
 
 // simulation é interno: não sai nas respostas
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- descartado de propósito
 const { simulation: _, ...bookColumns } = getTableColumns(books);
 
 // colunas escritas por extenso: dentro da subconsulta o drizzle não qualifica a tabela externa
