@@ -99,3 +99,17 @@ export const demoState = pgTable('demo_state', {
   id: integer().primaryKey().default(1),
   lastResetAt: timestamp('last_reset_at', { withTimezone: true }).notNull(),
 });
+
+export const sessions = pgTable(
+  'sessions',
+  {
+    id: id(),
+    familyId: uuid('family_id').notNull(),
+    userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    tokenHash: text('token_hash').notNull().unique(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    replacedAt: timestamp('replaced_at', { withTimezone: true }),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  },
+  (t) => [index('sessions_family').on(t.familyId)],
+);

@@ -5,7 +5,7 @@ import { Env, ENV } from '../common/env';
 import { withBookLock } from '../db/book-lock';
 import { Db, DB } from '../db/db';
 import { DemoService } from '../demo/demo.service';
-import { books, copies, loans, outbox, reservations, users } from '../db/schema';
+import { books, copies, loans, outbox, reservations, sessions, users } from '../db/schema';
 import { Mailer } from '../mail/mailer';
 import { fillAvailableCopies } from '../reservations/queue';
 import { today } from '../reservations/rules';
@@ -29,6 +29,7 @@ export class SweepService {
     await this.promoteWaiting();
     await this.queueOverdueNotices();
     await this.drainOutbox();
+    await this.db.delete(sessions).where(lte(sessions.expiresAt, this.clock.now()));
   }
 
   private timing() {

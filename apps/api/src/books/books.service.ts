@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { asc, count, eq, getTableColumns, sql } from 'drizzle-orm';
+import { asc, count, eq, getTableColumns, ilike, or, sql } from 'drizzle-orm';
 import { Clock } from '../common/clock';
 import { Env, ENV } from '../common/env';
 import { AppError } from '../common/errors';
@@ -8,7 +8,7 @@ import { Db, DB } from '../db/db';
 import { isUniqueViolation } from '../db/errors';
 import { books, copies } from '../db/schema';
 import { fillAvailableCopies } from '../reservations/queue';
-import { AddCopyDto, CreateBookDto, PageDto, UpdateBookDto, UpdateCopyDto } from './books.dto';
+import { AddCopyDto, BookQueryDto, CreateBookDto, UpdateBookDto, UpdateCopyDto } from './books.dto';
 
 const notFound = (message: string) => new AppError(404, 'NOT_FOUND', message);
 
@@ -31,14 +31,18 @@ export class BooksService {
     return { now: this.clock.now(), holdHours: this.env.RESERVATION_HOLD_HOURS };
   }
 
-  async list({ limit, offset }: PageDto) {
+  async list({ q, limit, offset }: BookQueryDto) {
+    // % e _ digitados são texto, não curingas
+    const pattern = q && `%${q.replace(/[\\%_]/g, '\\$&')}%`;
+    const filter = pattern ? or(ilike(books.title, pattern), ilike(books.author, pattern)) : undefined;
     const items = await this.db
       .select(withCounts)
       .from(books)
+      .where(filter)
       .orderBy(asc(books.title), asc(books.id))
       .limit(limit)
       .offset(offset);
-    const [{ total }] = await this.db.select({ total: count() }).from(books);
+    const [{ total }] = await this.db.select({ total: count() }).from(books).where(filter);
     return { items, total };
   }
 

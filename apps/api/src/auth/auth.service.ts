@@ -7,6 +7,8 @@ import { AppError } from '../common/errors';
 import { Db, DB } from '../db/db';
 import { isUniqueViolation } from '../db/errors';
 import { users } from '../db/schema';
+import { Clock } from '../common/clock';
+import { createSession, revokeSession, rotateSession } from './sessions';
 import { LoginDto, RegisterDto } from './auth.dto';
 
 const profile = { id: users.id, name: users.name, email: users.email, role: users.role };
@@ -19,6 +21,7 @@ export class AuthService {
     @Inject(DB) private readonly db: Db,
     private readonly jwt: JwtService,
     @Inject(ENV) private readonly env: Env,
+    private readonly clock: Clock,
   ) {}
 
   async register({ name, email, password }: RegisterDto) {
@@ -44,7 +47,21 @@ export class AuthService {
     if (!user || !valid) {
       throw new AppError(401, 'INVALID_CREDENTIALS', 'E-mail ou senha incorretos.');
     }
-    return { accessToken: await this.jwt.signAsync({ sub: user.id, role: user.role }) };
+    const refreshToken = await createSession(this.db, user.id, this.clock.now());
+    return { accessToken: await this.accessToken(user.id, user.role), refreshToken };
+  }
+
+  async refresh(token: string) {
+    const { userId, role, refreshToken } = await rotateSession(this.db, token, this.clock.now());
+    return { accessToken: await this.accessToken(userId, role), refreshToken };
+  }
+
+  logout(token: string) {
+    return revokeSession(this.db, token, this.clock.now());
+  }
+
+  private accessToken(sub: string, role: string) {
+    return this.jwt.signAsync({ sub, role });
   }
 
   async me(id: string) {

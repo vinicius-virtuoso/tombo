@@ -85,3 +85,19 @@ it('caractere nulo no texto dá 400, não 500', async () => {
   expect(res.status).toBe(400);
   expect(res.body.code).toBe('VALIDATION');
 });
+
+it('busca por trecho do título ou do autor, sem diferenciar caixa', async () => {
+  await createBook(book);
+  await createBook({ title: 'Iracema', author: 'José de Alencar' });
+  await createBook({ title: '100% Poesia', author: 'Vários' });
+  const titles = async (q: string) => {
+    const { body } = await t.http.get('/books').query({ q });
+    expect(body.total).toBe(body.items.length);
+    return body.items.map((b: { title: string }) => b.title);
+  };
+  expect(await titles('casm')).toEqual(['Dom Casmurro']);
+  expect(await titles('ALENCAR')).toEqual(['Iracema']);
+  expect(await titles('%')).toEqual(['100% Poesia']);
+  expect(await titles('_')).toEqual([]);
+  expect(await titles('')).toHaveLength(3);
+});

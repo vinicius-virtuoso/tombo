@@ -18,8 +18,8 @@ beforeAll(async () => {
 });
 afterAll(() => t.app.close());
 
-it('documenta as 21 operações com resumo, tag e resposta', () => {
-  expect(operations).toHaveLength(21);
+it('documenta as 23 operações com resumo, tag e resposta', () => {
+  expect(operations).toHaveLength(23);
   for (const [name, op] of operations) {
     expect([name, Boolean(op.summary && op.tags?.length && op.operationId)]).toEqual([name, true]);
     const ok = Object.keys(op.responses).find((s) => s.startsWith('2'))!;

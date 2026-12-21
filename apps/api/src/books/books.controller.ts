@@ -3,7 +3,7 @@ import { Doc } from '../common/doc';
 import { BookDetailDto, BookListDto, CopyDto } from '../common/responses';
 import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { Public, Roles } from '../auth/auth.decorators';
-import { AddCopyDto, CreateBookDto, PageDto, UpdateBookDto, UpdateCopyDto } from './books.dto';
+import { AddCopyDto, BookQueryDto, CreateBookDto, UpdateBookDto, UpdateCopyDto } from './books.dto';
 import { BooksService } from './books.service';
 
 @ApiTags('Catálogo')
@@ -13,9 +13,9 @@ export class BooksController {
 
   @Public()
   @Get('books')
-  @Doc('Listar livros', { ok: BookListDto, errors: [400] })
-  list(@Query() page: PageDto) {
-    return this.books.list(page);
+  @Doc('Listar livros', { ok: BookListDto, errors: [400], description: 'Com q, filtra por trecho do título ou do autor.' })
+  list(@Query() query: BookQueryDto) {
+    return this.books.list(query);
   }
 
   @Public()

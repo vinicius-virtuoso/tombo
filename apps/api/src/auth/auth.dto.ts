@@ -8,3 +8,5 @@ export class RegisterDto extends createZodDto(
 ) {}
 
 export class LoginDto extends createZodDto(z.object({ email, password: z.string().max(72) })) {}
+
+export class RefreshDto extends createZodDto(z.object({ refreshToken: z.string().min(1).max(200) })) {}

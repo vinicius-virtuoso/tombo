@@ -4,7 +4,7 @@ import { TokenDto, UserDto } from '../common/responses';
 import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { AuthUser, CurrentUser, Public } from './auth.decorators';
-import { LoginDto, RegisterDto } from './auth.dto';
+import { LoginDto, RefreshDto, RegisterDto } from './auth.dto';
 import { AuthService } from './auth.service';
 
 @ApiTags('Contas')
@@ -26,6 +26,22 @@ export class AuthController {
   @Doc('Entrar', { ok: TokenDto, errors: [400, 401, 429], description: 'Devolve um token válido por 1 hora.' })
   login(@Body() body: LoginDto) {
     return this.auth.login(body);
+  }
+
+  @Public()
+  @HttpCode(200)
+  @Post('auth/refresh')
+  @Doc('Renovar a sessão', { ok: TokenDto, errors: [400, 401, 429], description: 'Troca o token de renovação por um novo par. A sessão dura 7 dias.' })
+  refresh(@Body() body: RefreshDto) {
+    return this.auth.refresh(body.refreshToken);
+  }
+
+  @Public()
+  @HttpCode(204)
+  @Post('auth/logout')
+  @Doc('Sair', { status: 204, errors: [400, 429] })
+  logout(@Body() body: RefreshDto) {
+    return this.auth.logout(body.refreshToken);
   }
 
   @Get('me')

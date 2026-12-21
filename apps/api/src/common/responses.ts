@@ -37,7 +37,7 @@ export class HealthDto extends createZodDto(z.object({ status: z.literal('ok') }
 export class UserDto extends createZodDto(
   z.object({ id, name: z.string(), email: z.email(), role }),
 ) {}
-export class TokenDto extends createZodDto(z.object({ accessToken: z.string() })) {}
+export class TokenDto extends createZodDto(z.object({ accessToken: z.string(), refreshToken: z.string() })) {}
 export class BookListDto extends createZodDto(
   z.object({ items: z.array(book), total: z.number().int() }),
 ) {}

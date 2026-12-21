@@ -15,6 +15,8 @@ const schema = z.object({
   MAIL_FROM: z.string().default('Tombo <nao-responda@tombo.local>'),
   DEMO_MODE: bool.default(false),
   JOBS_ENABLED: bool.default(true),
+  // segredo que o frontend envia para repassar o IP do visitante
+  PROXY_SECRET: z.string().min(32).optional(),
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   RESERVATION_HOLD_HOURS: z.coerce.number().positive().default(48),
   LOAN_DAYS: z.coerce.number().int().positive().default(3),

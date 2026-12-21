@@ -57,7 +57,7 @@ export async function createTestApp(overrides: Record<string, string> = {}) {
 export type TestApp = Awaited<ReturnType<typeof createTestApp>>;
 
 export const resetDb = (db: Db) =>
-  db.execute(sql`truncate users, books, copies, reservations, loans, outbox, demo_state restart identity cascade`);
+  db.execute(sql`truncate users, books, copies, reservations, loans, outbox, demo_state, sessions restart identity cascade`);
 
 export const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });
 
