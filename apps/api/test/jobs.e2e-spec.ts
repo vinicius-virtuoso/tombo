@@ -23,7 +23,12 @@ it('o agendamento volta depois que o Redis reinicia e perde os dados', async () 
   try {
     expect(await eventually(scheduled)).toBe(true);
     await redis.flushdb();
-    await redis.call('client', 'kill', 'type', 'normal'); // derruba as conexões, como num reinício
+    // derruba as conexões do banco 15, como num reinício, sem afetar a API de desenvolvimento
+    const clients = String(await redis.call('client', 'list'));
+    for (const line of clients.split('\n').filter((l) => / db=15 /.test(l))) {
+      const id = /^id=(\d+)/.exec(line)![1];
+      await redis.call('client', 'kill', 'id', id);
+    }
     expect(await eventually(scheduled)).toBe(true);
   } finally {
     await t.app.close();

@@ -1,4 +1,4 @@
-import { ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiTags } from '@nestjs/swagger';
 import { Doc } from '../common/doc';
 import { LoanListDto, MyLoanDto, PickupDto, ReturnedDto } from '../common/responses';
 import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
@@ -22,6 +22,7 @@ export class LoansController {
   @HttpCode(200)
   @Post('loans/:id/return')
   @Doc('Confirmar devolução', { ok: ReturnedDto, role: 'LIBRARIAN', errors: [400, 404, 409], description: 'Passa o exemplar ao próximo da fila.' })
+  @ApiBody({ type: ReturnLoanDto, required: false })
   giveBack(@Param('id', ParseUUIDPipe) id: string, @Body() body: ReturnLoanDto) {
     return this.loans.giveBack(id, body.condition);
   }

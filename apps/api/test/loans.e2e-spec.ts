@@ -99,3 +99,11 @@ it('cada um vê os próprios empréstimos; o bibliotecário vê os abertos', asy
   const all = await t.http.get('/loans?open=true').set(bearer(librarian.token));
   expect(all.body.items).toMatchObject([{ userName: 'STUDENT 0' }]);
 });
+
+it('devolve sem corpo na requisição, assumindo que o exemplar está bom', async () => {
+  const r = await ready();
+  const loan = await pickup(r.reservationId);
+  const res = await t.http.post(`/loans/${loan.body.id}/return`).set(bearer(librarian.token));
+  expect(res.status).toBe(200);
+  expect(await copyState(r.copyId)).toBe('available');
+});

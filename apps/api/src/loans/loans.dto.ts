@@ -2,7 +2,8 @@ import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
 export class ReturnLoanDto extends createZodDto(
-  z.object({ condition: z.enum(['ok', 'unavailable']).default('ok') }),
+  // sem corpo vale como {}
+  z.object({ condition: z.enum(['ok', 'unavailable']).default('ok') }).prefault({}),
 ) {}
 
 export class ListLoansDto extends createZodDto(

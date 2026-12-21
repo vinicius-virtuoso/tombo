@@ -74,3 +74,14 @@ it.each(['loaned', 'reserved'] as const)('não altera exemplar %s', async (state
   expect(res.status).toBe(409);
   expect(res.body.code).toBe('INVALID_STATE');
 });
+
+it('erros do framework também saem em português', async () => {
+  expect((await t.http.get('/books/abc')).body.message).toBe('Requisição inválida.');
+  expect((await t.http.get('/nao-existe')).body.message).toBe('Rota não encontrada.');
+});
+
+it('caractere nulo no texto dá 400, não 500', async () => {
+  const res = await createBook({ ...book, title: 'a\u0000b' });
+  expect(res.status).toBe(400);
+  expect(res.body.code).toBe('VALIDATION');
+});

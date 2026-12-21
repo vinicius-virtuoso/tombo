@@ -1013,7 +1013,7 @@
           }
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
@@ -1953,7 +1953,8 @@
               "unavailable"
             ]
           }
-        }
+        },
+        "default": {}
       },
       "ReturnedDto": {
         "type": "object",

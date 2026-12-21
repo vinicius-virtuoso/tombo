@@ -22,6 +22,12 @@ const CODES: Record<number, string> = {
   429: 'RATE_LIMITED',
 };
 
+const MESSAGES: Record<number, string> = {
+  400: 'Requisição inválida.',
+  404: 'Rota não encontrada.',
+  429: 'Muitas requisições. Aguarde um minuto.',
+};
+
 @Catch()
 export class ErrorFilter implements ExceptionFilter {
   private readonly logger = new Logger('ErrorFilter');
@@ -39,12 +45,17 @@ export class ErrorFilter implements ExceptionFilter {
     }
     if (error instanceof HttpException) {
       const status = error.getStatus();
-      return send(status, CODES[status] ?? 'ERROR', error.message);
+      // as mensagens do framework vêm em inglês
+      return send(status, CODES[status] ?? 'ERROR', MESSAGES[status] ?? error.message);
     }
     // erros do body-parser (JSON malformado, corpo grande) chegam com status próprio
     const status = (error as { status?: number })?.status;
     if (status && status >= 400 && status < 500) {
       return send(status, CODES[status] ?? 'ERROR', 'Requisição inválida.');
+    }
+    // o PostgreSQL recusa o caractere nulo em colunas de texto
+    if ((error as { cause?: { code?: string } })?.cause?.code === '22021') {
+      return send(400, 'VALIDATION', 'O texto contém um caractere não permitido.');
     }
     this.logger.error(error instanceof Error ? error.stack : String(error));
     return send(500, 'INTERNAL', 'Erro interno.');

@@ -23,6 +23,8 @@ real tende a ser bem menor.
 | [Render Key Value](https://render.com/docs/key-value) | 25 MB, 50 conexões, só em memória | Uma instância por workspace; pode reiniciar e perder os dados |
 | [Upstash](https://upstash.com/docs/redis/overall/billing) | 500 mil comandos/mês | Mesmo o piso passa do limite se a API ficar sempre acordada |
 
+Ao criar a instância, escolha a política de memória `noeviction`, que o BullMQ exige.
+
 **Recomendação: Render Key Value.** A perda de dados não afeta o sistema: o banco é a verdade e o
 agendamento é recriado na reconexão (há teste para isso). A decisão é do Vinicius.
 
