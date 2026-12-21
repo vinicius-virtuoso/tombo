@@ -15,6 +15,13 @@
       "when": 1797819541509,
       "tag": "0001_thankful_ben_grimm",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797820549706,
+      "tag": "0002_panoramic_harpoon",
+      "breakpoints": true
     }
   ]
 }

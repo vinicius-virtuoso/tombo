@@ -6,7 +6,7 @@ import { Clock } from '../common/clock';
 import { Env, ENV } from '../common/env';
 import { Db, DB } from '../db/db';
 import { books, copies, demoState, outbox } from '../db/schema';
-import { DEMO_DOMAIN, DEMO_LIBRARIAN, DEMO_PASSWORD, DEMO_STUDENTS, seedDemo } from './demo-data';
+import { DEMO_DOMAIN, DEMO_LIBRARIAN, DEMO_PASSWORD, DEMO_RIVALS, DEMO_STUDENTS, seedDemo } from './demo-data';
 
 const RESET_EVERY_MS = 60 * 60 * 1000;
 
@@ -46,13 +46,13 @@ export class DemoService implements OnApplicationBootstrap {
     const bookId = await this.db.transaction(async (tx) => {
       const [book] = await tx
         .insert(books)
-        .values({ title: `Disputa ${suffix}`, author: 'Simulação' })
+        .values({ title: `Disputa ${suffix}`, author: 'Simulação', simulation: true })
         .returning({ id: books.id });
       await tx.insert(copies).values({ bookId: book.id, code: `SIM-${suffix}` });
       return book.id;
     });
     const tokens = await Promise.all(
-      DEMO_STUDENTS.map(({ id, role }) =>
+      DEMO_RIVALS.map(({ id, role }) =>
         this.jwt.signAsync({ sub: id, role }, { expiresIn: '10m' }),
       ),
     );

@@ -15,6 +15,14 @@ const noSideScroll = async (page: Page) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 
 test('do cadastro do livro até a vez do segundo aluno', async ({ browser, request }) => {
+  // alguém já rodou a disputa da landing: o visitante não pode ver rastro dela
+  const run = await (await request.post('http://localhost:3334/demo/runs')).json();
+  for (const token of run.tokens) {
+    await request.post(`http://localhost:3334/books/${run.bookId}/reservations`, {
+      headers: { authorization: `Bearer ${token}` },
+    });
+  }
+
   const librarian = await enter(browser, 'Entrar como bibliotecária');
   await librarian.goto('/biblioteca/acervo');
   await librarian.getByText('Cadastrar livro').click();
@@ -28,6 +36,11 @@ test('do cadastro do livro até a vez do segundo aluno', async ({ browser, reque
   await expect(librarian.getByText('Exemplar atualizado.')).toBeVisible();
 
   const first = await enter(browser, 'Entrar como aluno');
+  await expect(first.getByRole('link', { name: /Dom Casmurro/ })).toBeVisible();
+  await expect(first.getByText('Disputa')).toHaveCount(0);
+  await first.getByRole('link', { name: 'Meus livros' }).click();
+  await expect(first.getByText('Você não tem livros nem pedidos.')).toBeVisible();
+  await first.getByRole('link', { name: 'Catálogo', exact: true }).click();
   await first.getByPlaceholder('Título ou autor').fill('despejo');
   await first.getByRole('button', { name: 'Buscar' }).click();
   await first.getByRole('link', { name: TITLE }).click();
@@ -75,6 +88,16 @@ test('sessão: guarda por papel, renovação e saída', async ({ browser, page }
   expect(names).toContain('tombo_access');
   expect(await student.evaluate(() => document.cookie)).toBe('');
 
+  // sessão que o servidor já não reconhece (ex.: demonstração reiniciada): volta a pedir login
+  const cookies = await student.context().cookies();
+  await student.context().clearCookies();
+  await student.context().addCookies(
+    cookies.filter((c) => c.name === 'tombo_refresh').map((c) => ({ ...c, value: 'revogado' })),
+  );
+  await student.goto('/aluno');
+  await expect(student).toHaveURL(/\/entrar$/);
+  await student.getByRole('button', { name: 'Entrar como aluno' }).click();
+
   await student.getByRole('button', { name: 'Sair' }).click();
   await expect(student).toHaveURL('http://localhost:3002/');
   await student.goto('/aluno');
@@ -88,4 +111,28 @@ test('landing: a disputa roda de verdade', async ({ page }) => {
   await expect(page.getByText('Um levou o livro.')).toBeVisible();
   await expect(page.getByRole('listitem').filter({ hasText: 'livro separado' })).toHaveCount(1);
   await expect(page.getByRole('listitem').filter({ hasText: /º na fila/ })).toHaveCount(9);
+});
+
+test('teclado e movimento reduzido', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  expect(await page.locator('.circle-draw path').evaluate((e) => getComputedStyle(e).animationName)).toBe('none');
+  await page.screenshot({ path: 'test-results/landing-375.png', fullPage: true });
+
+  const tabTo = async (name: string) => {
+    for (let i = 0; i < 20; i++) {
+      await page.keyboard.press('Tab');
+      if ((await page.evaluate(() => document.activeElement?.textContent)) === name) return;
+    }
+    throw new Error(`o teclado não chegou em ${name}`);
+  };
+  await tabTo('Entrar');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/entrar$/);
+  await tabTo('Entrar como aluno');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/aluno$/);
+  await tabTo('Meus livros');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Meus livros' })).toBeVisible();
 });

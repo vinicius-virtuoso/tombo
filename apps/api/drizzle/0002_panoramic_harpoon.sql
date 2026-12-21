@@ -1,0 +1,1 @@
+ALTER TABLE "books" ADD COLUMN "simulation" boolean DEFAULT false NOT NULL;

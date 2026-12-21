@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
-  bigint, date, index, integer, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid, varchar,
+  bigint, boolean, date, index, integer, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid, varchar,
 } from 'drizzle-orm/pg-core';
 
 export const role = pgEnum('role', ['STUDENT', 'LIBRARIAN']);
@@ -30,6 +30,8 @@ export const books = pgTable('books', {
   language: varchar({ length: 10 }).notNull().default('pt-BR'),
   pages: integer(),
   releaseDate: date('release_date'),
+  // criado pela simulação da demonstração: fica fora das listagens
+  simulation: boolean().notNull().default(false),
   createdAt: createdAt(),
 });
 

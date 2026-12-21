@@ -78,6 +78,24 @@ describe('com DEMO_MODE ligado', () => {
     expect(await booksCount(t)).toBeGreaterThan(0);
   });
 
+  it('a disputa não aparece para quem entra na demonstração', async () => {
+    const demo = (await t.http.get('/demo/accounts')).body;
+    const signIn = async (role: string) => {
+      const { email } = demo.accounts.find((a: { role: string }) => a.role === role);
+      const login = await t.http.post('/auth/login').send({ email, password: demo.password });
+      return bearer(login.body.accessToken);
+    };
+    const student = await signIn('STUDENT');
+    const librarian = await signIn('LIBRARIAN');
+    const total = (await t.http.get('/books').set(student)).body.total;
+
+    await simulate();
+
+    expect((await t.http.get('/books').set(student)).body.total).toBe(total);
+    expect((await t.http.get('/me/reservations').set(student)).body).toEqual([]);
+    expect((await t.http.get('/reservations').set(librarian)).body.items).toEqual([]);
+  });
+
   it('não aceita cadastro', async () => {
     const res = await t.http.post('/auth/register').send(newAccount);
     expect(res.status).toBe(403);
@@ -108,6 +126,8 @@ describe('com DEMO_MODE ligado', () => {
 
   it('restaura os dados depois de 1 h, mantendo os ids das contas', async () => {
     const ids = async () => (await t.db.select({ id: users.id }).from(users)).map((u) => u.id).sort();
+    const { password, accounts: publicAccounts } = (await t.http.get('/demo/accounts')).body;
+    const login = await t.http.post('/auth/login').send({ email: publicAccounts[1].email, password });
     await simulate();
     const before = await booksCount(t);
     const accounts = await ids();
@@ -118,6 +138,8 @@ describe('com DEMO_MODE ligado', () => {
     await t.app.get(SweepService).run();
     expect(await booksCount(t)).toBeLessThan(before);
     expect(accounts).toEqual(expect.arrayContaining(await ids()));
-    expect(await ids()).toHaveLength(11);
+    expect(await ids()).toHaveLength(21);
+    const refresh = await t.http.post('/auth/refresh').send({ refreshToken: login.body.refreshToken });
+    expect(refresh.status).toBe(401);
   });
 });

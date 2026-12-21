@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { asc, count, eq, getTableColumns, ilike, or, sql } from 'drizzle-orm';
+import { and, asc, count, eq, getTableColumns, ilike, or, sql } from 'drizzle-orm';
 import { Clock } from '../common/clock';
 import { Env, ENV } from '../common/env';
 import { AppError } from '../common/errors';
@@ -12,9 +12,12 @@ import { AddCopyDto, BookQueryDto, CreateBookDto, UpdateBookDto, UpdateCopyDto }
 
 const notFound = (message: string) => new AppError(404, 'NOT_FOUND', message);
 
+// simulation é interno: não sai nas respostas
+const { simulation: _, ...bookColumns } = getTableColumns(books);
+
 // colunas escritas por extenso: dentro da subconsulta o drizzle não qualifica a tabela externa
 const withCounts = {
-  ...getTableColumns(books),
+  ...bookColumns,
   availableCopies: sql<number>`(select count(*)::int from copies c where c.book_id = books.id and c.state = 'available')`,
   queueSize: sql<number>`(select count(*)::int from reservations r where r.book_id = books.id and r.status = 'waiting')`,
 };
@@ -34,7 +37,10 @@ export class BooksService {
   async list({ q, limit, offset }: BookQueryDto) {
     // % e _ digitados são texto, não curingas
     const pattern = q && `%${q.replace(/[\\%_]/g, '\\$&')}%`;
-    const filter = pattern ? or(ilike(books.title, pattern), ilike(books.author, pattern)) : undefined;
+    const filter = and(
+      eq(books.simulation, false),
+      pattern ? or(ilike(books.title, pattern), ilike(books.author, pattern)) : undefined,
+    );
     const items = await this.db
       .select(withCounts)
       .from(books)
@@ -58,12 +64,12 @@ export class BooksService {
   }
 
   async create(data: CreateBookDto) {
-    const [book] = await this.db.insert(books).values(data).returning();
+    const [book] = await this.db.insert(books).values(data).returning(bookColumns);
     return this.detail(book.id);
   }
 
   async update(id: string, data: UpdateBookDto) {
-    const [book] = await this.db.update(books).set(data).where(eq(books.id, id)).returning();
+    const [book] = await this.db.update(books).set(data).where(eq(books.id, id)).returning(bookColumns);
     if (!book) throw notFound('Livro não encontrado.');
     return this.detail(id);
   }

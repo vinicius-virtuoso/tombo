@@ -1,6 +1,6 @@
 # Tombo: design do frontend
 
-Data: 2026-12-20. Estado: **aprovado** em 2026-12-20. Nada implementado.
+Data: 2026-12-20. Estado: **aprovado** em 2026-12-20. Implementado no branch `feat/web`, não publicado.
 
 Marcação: **[aprovado]** = dito ou confirmado pelo Vinicius; **[proposta]** = definido ao escrever, sem confirmação; **[aberto]** = a decidir.
 
@@ -50,7 +50,7 @@ Os caminhos são [proposta]. Atraso é calculado na tela a partir de `dueOn` dos
 | Fundo | papel claro `#fdfdfb` com pautas `#cfe0f5` |
 | Texto e contornos | azul de caneta `#1c2b6b` |
 | Destaque | marca-texto `#ffe45c` |
-| Alerta e atraso | vermelho de correção `#e5383b` |
+| Alerta e atraso | vermelho de correção; aprovado `#e5383b`, implementado `#b9222a` (o aprovado fica abaixo de 4,5:1 de contraste em texto pequeno) [proposta, a confirmar] |
 | Títulos | Gochi Hand, **só na landing e em títulos** [proposta] |
 | Texto e dados | Lexend |
 | Botões | contorno irregular; preenchem como marca-texto |
@@ -85,6 +85,9 @@ Título e nota de empréstimo com a data circulada; como funciona (pedir, retira
 
 ### Limite de requisições atrás do Next.js [proposta, obrigatório]
 Todos os pedidos do frontend saem dos servidores da Vercel. Sem tratar isso, todos os visitantes dividiriam o mesmo limite de 10 logins por minuto. O Next.js envia o IP do visitante num cabeçalho junto com um segredo compartilhado (`PROXY_SECRET`); a API só confia no IP quando o segredo confere.
+
+### Demonstração [decidido na implementação]
+A disputa usa dez contas próprias, em que ninguém consegue entrar, e os livros dela não aparecem no catálogo nem no balcão.
 
 ## 10. Testes [proposta]
 

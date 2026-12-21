@@ -120,7 +120,7 @@ export class ReservationsService {
       .innerJoin(books, eq(books.id, reservations.bookId))
       .innerJoin(users, eq(users.id, reservations.userId))
       .innerJoin(copies, eq(copies.id, reservations.copyId))
-      .where(eq(reservations.status, 'ready'))
+      .where(and(eq(reservations.status, 'ready'), eq(books.simulation, false)))
       .orderBy(asc(reservations.expiresAt))
       .limit(limit)
       .offset(offset);

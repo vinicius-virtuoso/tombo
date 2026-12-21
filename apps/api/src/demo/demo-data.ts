@@ -1,4 +1,5 @@
 import { hash } from 'argon2';
+import { randomUUID } from 'node:crypto';
 import { Tx } from '../db/db';
 import { books, copies, users } from '../db/schema';
 
@@ -12,6 +13,14 @@ export const DEMO_STUDENTS = Array.from({ length: 10 }, (_, i) => ({
   id: fixedId(i + 1),
   name: `Aluno ${i + 1}`,
   email: `aluno${i + 1}${DEMO_DOMAIN}`,
+  role: 'STUDENT' as const,
+}));
+
+/** Só disputam na simulação: ninguém entra com estas contas. */
+export const DEMO_RIVALS = Array.from({ length: 10 }, (_, i) => ({
+  id: fixedId(301 + i),
+  name: `Disputa ${i + 1}`,
+  email: `disputa${i + 1}${DEMO_DOMAIN}`,
   role: 'STUDENT' as const,
 }));
 
@@ -31,6 +40,8 @@ const CATALOG = [
 export async function seedDemo(tx: Tx) {
   const passwordHash = await hash(DEMO_PASSWORD);
   await tx.insert(users).values([...DEMO_STUDENTS, DEMO_LIBRARIAN].map((u) => ({ ...u, passwordHash })));
+  const unusable = await hash(randomUUID());
+  await tx.insert(users).values(DEMO_RIVALS.map((u) => ({ ...u, passwordHash: unusable })));
   let code = 1;
   for (const [i, { quantity, ...book }] of CATALOG.entries()) {
     const bookId = fixedId(200 + i);
