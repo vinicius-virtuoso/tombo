@@ -28,7 +28,7 @@ function Fields({ caption, fields }: { caption: string; fields: Field[] }) {
   if (!fields.length) return null;
   return (
     <table className="w-full text-left text-sm">
-      <caption className="pb-1 text-left font-mono text-xs uppercase text-muted">{caption}</caption>
+      <caption className="pb-1 text-left text-sm font-semibold">{caption}</caption>
       <thead className="sr-only">
         <tr><th>Nome</th><th>Tipo</th><th>Obrigatório</th></tr>
       </thead>
@@ -51,9 +51,9 @@ function EndpointDoc({ endpoint: e }: { endpoint: Endpoint }) {
   return (
     <section id={e.id} className="card space-y-4" aria-labelledby={`${e.id}-titulo`}>
       <div className="space-y-2">
-        <h2 id={`${e.id}-titulo`} className="font-mono text-lg font-bold">{e.summary}</h2>
+        <h2 id={`${e.id}-titulo`} className="font-hand text-3xl">{e.summary}</h2>
         <p className="flex flex-wrap items-center gap-2 font-mono text-sm">
-          <span className="rounded bg-surface-2 px-2 py-0.5 font-bold text-accent">{e.method}</span>
+          <span className="rounded bg-mark px-2 py-0.5 font-bold">{e.method}</span>
           <span className="break-all">{e.path}</span>
           <span className="rounded border border-line px-2 py-0.5 text-xs text-muted">
             {e.auth ? ROLES[e.role ?? 'ANY'] : 'público'}
@@ -64,16 +64,16 @@ function EndpointDoc({ endpoint: e }: { endpoint: Endpoint }) {
       <Fields caption="Parâmetros" fields={e.params} />
       <Fields caption="Corpo" fields={e.requestFields} />
       <div className="space-y-2">
-        <h3 className="font-mono text-xs uppercase text-muted">Respostas</h3>
+        <h3 className="text-sm font-semibold">Respostas</h3>
         {e.responses.map((r) =>
           r.example === undefined ? (
             <p key={r.status} className="font-mono text-sm">
-              <span className={Number(r.status) < 400 ? 'text-accent' : 'text-danger'}>{r.status}</span>
+              <span className={Number(r.status) < 400 ? 'font-bold' : 'text-danger'}>{r.status}</span>
               <span className="text-muted">{Number(r.status) < 400 ? ' sem corpo' : ' erro'}</span>
             </p>
           ) : (
             <details key={r.status}>
-              <summary className="cursor-pointer font-mono text-sm text-accent">{r.status} exemplo</summary>
+              <summary className="cursor-pointer font-mono text-sm font-bold">{r.status} exemplo</summary>
               <pre className="code mt-2" tabIndex={0}>{json(r.example)}</pre>
             </details>
           ),
@@ -88,7 +88,7 @@ export default async function TagPage(props: Props) {
   const tag = await find(props);
   return (
     <>
-      <h1 className="font-mono text-3xl font-bold">{tag.name}</h1>
+      <h1 className="font-hand text-5xl">{tag.name}</h1>
       {tag.endpoints.map((e) => <EndpointDoc key={e.id} endpoint={e} />)}
     </>
   );

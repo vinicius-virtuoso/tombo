@@ -25,7 +25,7 @@ export function Simulation() {
 
   return (
     <section className="card space-y-4" aria-labelledby="simulacao">
-      <h2 id="simulacao" className="font-mono text-lg font-bold">10 alunos, 1 exemplar</h2>
+      <h2 id="simulacao" className="font-hand text-3xl">10 alunos, 1 exemplar</h2>
       <p className="text-sm text-muted">
         O botão cria um livro com um único exemplar e dispara 10 pedidos reais ao mesmo tempo.
       </p>
@@ -35,17 +35,17 @@ export function Simulation() {
       <div role="status" className="space-y-2">
         {failure && <p className="text-sm text-danger">{failure}</p>}
         {rows.length > 0 && (
-          <p className="font-mono text-sm">
+          <p className="text-sm font-semibold">
             {ready} reserva pronta, {rows.length - ready} na fila.
           </p>
         )}
       </div>
       {rows.length > 0 && (
-        <ol className="grid gap-1 font-mono text-sm sm:grid-cols-2">
+        <ol className="grid gap-2 text-sm sm:grid-cols-2">
           {rows.map((r) => (
-            <li key={r.student} className="flex justify-between rounded border border-line px-3 py-1.5">
+            <li key={r.student} className={`flex justify-between rounded-md border-2 border-fg px-3 py-1.5 ${r.status === 'ready' ? 'bg-mark' : ''}`}>
               <span>aluno {r.student}</span>
-              <span className={r.status === 'ready' ? 'font-bold text-accent' : 'text-muted'}>
+              <span className={r.status === 'ready' ? 'font-bold' : 'text-muted'}>
                 {r.status === 'ready' ? 'reservado' : `fila, posição ${r.position}`}
               </span>
             </li>

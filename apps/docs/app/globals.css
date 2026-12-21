@@ -1,34 +1,45 @@
 @import "tailwindcss";
 
-/* fundo grafite; destaque âmbar, próprio do Tombo */
+/* Identidade "Caderno", a mesma do app: papel pautado, caneta azul, marca-texto */
 @theme {
-  --color-bg: #17181b;
-  --color-surface: #1e2024;
-  --color-surface-2: #25272c;
-  --color-line: #31343a;
-  --color-fg: #e8eaed;
-  --color-muted: #9aa0a8;
-  --color-accent: #ffb454;
-  --color-accent-ink: #2a1600;
-  --color-danger: #ff8b8b;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --color-bg: #fdfdfb;
+  --color-surface: #ffffff;
+  --color-surface-2: #eef4fd;
+  --color-line: #cfe0f5;
+  --color-fg: #1c2b6b;
+  --color-muted: #4c5a94;
+  --color-mark: #ffe45c;
+  --color-danger: #b9222a;
+  --font-hand: var(--font-gochi), cursive;
+  --font-sans: var(--font-lexend), system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
 }
 
-html { scroll-behavior: smooth; background: var(--color-bg); color-scheme: dark; }
-body { color: var(--color-fg); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+html { scroll-behavior: smooth; color-scheme: light; }
+body {
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  background: var(--color-bg) linear-gradient(var(--color-line) 1px, transparent 1px) 0 0 / 100% 32px;
+}
 h1, h2 { text-wrap: balance; }
-:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 4px; }
+:focus-visible { outline: 3px solid var(--color-danger); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
 @layer components {
-  .btn { @apply rounded-md bg-accent px-4 py-2 font-mono text-sm font-semibold text-accent-ink transition-opacity hover:opacity-90 disabled:opacity-50; }
-  .btn-ghost { @apply rounded-md border border-line px-3 py-1.5 font-mono text-sm text-fg hover:border-accent disabled:opacity-50; }
-  .input { @apply w-full rounded-md border border-line bg-bg px-3 py-2 font-mono text-sm text-fg; }
-  .card { @apply rounded-xl border border-line bg-surface p-4 sm:p-6; }
-  .code { @apply overflow-x-auto rounded-lg border border-line bg-bg p-3 font-mono text-xs leading-relaxed; }
+  .btn, .btn-ghost {
+    display: inline-block; min-height: 44px; padding: 8px 22px; font-weight: 600; cursor: pointer;
+    border: 2.5px solid var(--color-fg); border-radius: 18px 6px 20px 8px / 8px 20px 6px 18px;
+    background: linear-gradient(var(--color-mark), var(--color-mark)) left / 0 100% no-repeat #fff;
+    transition: background-size .3s ease-out;
+  }
+  .btn { background-color: var(--color-mark); }
+  .btn:hover:not(:disabled), .btn-ghost:hover:not(:disabled) { background-size: 100% 100%; }
+  .btn:disabled, .btn-ghost:disabled { opacity: .55; cursor: default; }
+  .input { @apply w-full rounded-md border-2 border-fg bg-surface px-3 py-2 font-mono text-sm; }
+  .card { @apply rounded-md border-2 border-fg bg-surface p-4 sm:p-6; box-shadow: 0 14px 28px -20px var(--color-fg); }
+  .code { @apply overflow-x-auto rounded-md border border-line bg-surface-2 p-3 font-mono text-xs leading-relaxed; }
 }

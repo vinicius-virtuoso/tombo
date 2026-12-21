@@ -64,8 +64,8 @@ export function TryIt({ endpoint }: { endpoint: Endpoint }) {
   }
 
   return (
-    <details className="rounded-lg border border-line bg-surface-2 p-3">
-      <summary className="cursor-pointer font-mono text-sm font-semibold">Executar</summary>
+    <details className="rounded-md border-2 border-dashed border-fg/40 p-3">
+      <summary className="cursor-pointer font-semibold">Executar</summary>
       <form onSubmit={send} className="mt-3 space-y-3">
         {endpoint.params.map((p) => (
           <label key={p.name} className="block space-y-1 text-sm">
@@ -87,13 +87,13 @@ export function TryIt({ endpoint }: { endpoint: Endpoint }) {
         {endpoint.auth && (
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block space-y-1 text-sm">
-              <span className="font-mono">conta de demonstração</span>
+              <span>conta de demonstração</span>
               <select className="input" value={account} onChange={(e) => setAccount(e.target.value)}>
                 {ACCOUNTS.map((a) => <option key={a.email} value={a.email}>{a.label}</option>)}
               </select>
             </label>
             <label className="block space-y-1 text-sm">
-              <span className="font-mono">ou cole um token</span>
+              <span>ou cole um token</span>
               <input className="input" value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" />
             </label>
           </div>
@@ -107,7 +107,7 @@ export function TryIt({ endpoint }: { endpoint: Endpoint }) {
         {result && (
           <>
             <p className="font-mono text-sm">
-              <span className={result.status >= 200 && result.status < 300 ? 'text-accent' : 'text-danger'}>
+              <span className={result.status >= 200 && result.status < 300 ? 'font-bold' : 'text-danger'}>
                 {result.status || 'sem resposta'}
               </span>
               <span className="text-muted"> em {result.ms} ms</span>

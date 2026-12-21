@@ -21,7 +21,7 @@ export function Outbox() {
 
   return (
     <section className="card space-y-4" aria-labelledby="caixa">
-      <h2 id="caixa" className="font-mono text-lg font-bold">Caixa de saída</h2>
+      <h2 id="caixa" className="font-hand text-3xl">Caixa de saída</h2>
       <p className="text-sm text-muted">
         Na demonstração nenhum e-mail é enviado. Os avisos que sairiam aparecem aqui.
       </p>
@@ -31,16 +31,16 @@ export function Outbox() {
       <div role="status">
         {failure && <p className="text-sm text-danger">{failure}</p>}
         {messages && (
-          <p className="font-mono text-sm text-muted">
+          <p className="text-sm text-muted">
             {messages.length ? `${messages.length} mensagens` : 'Nenhuma mensagem ainda.'}
           </p>
         )}
       </div>
       <ul className="space-y-2">
         {messages?.map((m, i) => (
-          <li key={i} className="rounded-lg border border-line p-3 text-sm">
+          <li key={i} className="rounded-md border border-line p-3 text-sm">
             <p className="font-semibold">{m.subject}</p>
-            <p className="break-all font-mono text-xs text-muted">
+            <p className="break-all text-xs text-muted">
               para {m.to} · {new Date(m.createdAt).toLocaleString('pt-BR')}
             </p>
             <p className="mt-1">{m.body}</p>

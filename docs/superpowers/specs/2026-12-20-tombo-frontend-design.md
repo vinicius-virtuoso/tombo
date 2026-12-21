@@ -101,7 +101,7 @@ A disputa usa dez contas próprias, em que ninguém consegue entrar, e os livros
 
 ## 12. Em aberto
 
-1. A documentação deve seguir a identidade do Caderno? (proposta: sim, depois do frontend)
+1. A documentação segue a identidade do Caderno [aprovado e implementado].
 2. O endereço da documentação (seção 11).
 
 ## 13. Fica a cargo da implementação

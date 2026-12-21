@@ -15,7 +15,7 @@ export default function Home() {
   return (
     <>
       <section className="space-y-4">
-        <h1 className="font-mono text-3xl font-bold">Empréstimo de livros com fila de reserva</h1>
+        <h1 className="font-hand text-5xl">Empréstimo de livros com fila de reserva</h1>
         <p className="max-w-2xl text-muted">
           Cada exemplar tem o próprio número de tombo. Quando dois pedidos disputam o último, a API
           bloqueia o livro numa transação: um leva, o outro entra na fila.
@@ -23,16 +23,16 @@ export default function Home() {
         <p><Link href="/demo" className="btn inline-block">Simular a disputa</Link></p>
       </section>
       <section className="card space-y-3" aria-labelledby="fluxo">
-        <h2 id="fluxo" className="font-mono text-lg font-bold">Fluxo</h2>
+        <h2 id="fluxo" className="font-hand text-3xl">Fluxo</h2>
         <pre className="code" tabIndex={0}>{FLOW}</pre>
         <ul className="list-disc space-y-1 pl-5 text-sm">
           {RULES.map((rule) => <li key={rule}>{rule}</li>)}
         </ul>
       </section>
       <section className="card space-y-3" aria-labelledby="convencoes">
-        <h2 id="convencoes" className="font-mono text-lg font-bold">Convenções</h2>
+        <h2 id="convencoes" className="font-hand text-3xl">Convenções</h2>
         <p className="text-sm">
-          Rotas protegidas usam <code className="font-mono text-accent">Authorization: Bearer &lt;token&gt;</code>,
+          Rotas protegidas usam <code className="bg-mark px-1 font-mono">Authorization: Bearer &lt;token&gt;</code>,
           obtido em <code className="font-mono">POST /auth/login</code> e válido por 1 hora. Todo erro tem o mesmo formato:
         </p>
         <pre className="code" tabIndex={0}>{'{ "code": "ALREADY_ACTIVE", "message": "Você já tem uma reserva ou empréstimo deste livro." }'}</pre>
