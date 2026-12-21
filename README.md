@@ -2,6 +2,10 @@
 
 Biblioteca escolar com **fila de reserva**: app de aluno e bibliotecário, API e documentação própria que executa chamadas reais.
 
+**No ar:** [app](https://tombo.viniciusvirtuoso.com) · [documentação](https://docs.tombo.viniciusvirtuoso.com)
+
+Na tela de entrada há dois botões para testar sem senha, como aluno ou como bibliotecária. Os dados voltam ao início de hora em hora, e o primeiro acesso depois de um tempo parado pode levar cerca de 1 minuto.
+
 ![CI](https://github.com/vinicius-virtuoso/tombo/actions/workflows/ci.yml/badge.svg)
 ![NestJS](https://img.shields.io/badge/NestJS-11-e0234e) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169e1) ![BullMQ](https://img.shields.io/badge/BullMQ-5-ff6b6b) ![Next.js](https://img.shields.io/badge/Next.js-16-black)
 
@@ -62,13 +66,15 @@ pnpm --filter web e2e     # fluxos no navegador; recria o banco tombo_e2e
 
 Os testes da API usam PostgreSQL e Redis reais; o banco `tombo_test` é recriado a cada execução.
 
-## Deploy (ainda não feito)
+## Deploy
 
 1. Criar o banco no [Neon](https://neon.com), região Oregon, a mesma do Render.
 2. No Render, criar um Blueprint a partir de `render.yaml` e informar `DATABASE_URL` e `PROXY_SECRET`. O Redis (Key Value) é criado junto; o porquê está em [`docs/redis.md`](docs/redis.md).
 3. Na Vercel, um projeto com *Root Directory* `apps/web` e as variáveis `API_URL`, `PROXY_SECRET` (o mesmo do Render) e `NEXT_PUBLIC_DOCS_URL`.
 4. Outro projeto com *Root Directory* `apps/docs` e `NEXT_PUBLIC_API_URL`.
 5. CNAMEs `tombo` (app) e `docs.tombo` (documentação) para a Vercel.
+
+No Render, `TRUST_PROXY=3`: há o Cloudflare e dois proxies antes da API. Com 1, o limite de requisições contava o IP de um proxy.
 
 ## Limites conhecidos
 
