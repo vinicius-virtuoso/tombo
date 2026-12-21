@@ -1,5 +1,12 @@
 # API (e o worker, no mesmo processo) no plano gratuito do Render.
 services:
+  # fila do BullMQ; sem persistência no plano gratuito, o banco continua sendo a verdade
+  - type: keyvalue
+    name: tombo-redis
+    plan: free
+    maxmemoryPolicy: noeviction
+    ipAllowList: [] # só acesso interno
+
   - type: web
     name: tombo-api
     runtime: node
@@ -9,7 +16,8 @@ services:
     healthCheckPath: /health
     envVars:
       - { key: DATABASE_URL, sync: false }
-      - { key: REDIS_URL, sync: false }
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: tombo-redis, property: connectionString }
       - { key: JWT_SECRET, generateValue: true }
       - { key: PROXY_SECRET, sync: false } # o mesmo valor no projeto web da Vercel
       - { key: CORS_ORIGINS, value: https://docs.tombo.viniciusvirtuoso.com } # a documentação chama a API pelo navegador

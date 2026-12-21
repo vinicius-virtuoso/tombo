@@ -64,8 +64,8 @@ Os testes da API usam PostgreSQL e Redis reais; o banco `tombo_test` é recriado
 
 ## Deploy (ainda não feito)
 
-1. Criar o banco no [Neon](https://neon.com) e o Redis (ver [`docs/redis.md`](docs/redis.md)).
-2. No Render, criar um Blueprint a partir de `render.yaml` e informar `DATABASE_URL`, `REDIS_URL` e `PROXY_SECRET`.
+1. Criar o banco no [Neon](https://neon.com), região Oregon, a mesma do Render.
+2. No Render, criar um Blueprint a partir de `render.yaml` e informar `DATABASE_URL` e `PROXY_SECRET`. O Redis (Key Value) é criado junto; o porquê está em [`docs/redis.md`](docs/redis.md).
 3. Na Vercel, um projeto com *Root Directory* `apps/web` e as variáveis `API_URL`, `PROXY_SECRET` (o mesmo do Render) e `NEXT_PUBLIC_DOCS_URL`.
 4. Outro projeto com *Root Directory* `apps/docs` e `NEXT_PUBLIC_API_URL`.
 5. CNAMEs `tombo` (app) e `docs.tombo` (documentação) para a Vercel.
