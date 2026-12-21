@@ -1,5 +1,7 @@
 import { count } from 'drizzle-orm';
-import { books, users } from '../src/db/schema';
+import { eq } from 'drizzle-orm';
+import { books, demoState, users } from '../src/db/schema';
+import { DemoService } from '../src/demo/demo.service';
 import { SweepService } from '../src/jobs/sweep.service';
 import { bearer, createBook, createTestApp, loginAs, resetDb, TestApp } from './helpers';
 
@@ -96,6 +98,13 @@ describe('com DEMO_MODE ligado', () => {
     expect((await t.http.get('/reservations').set(librarian)).body.items).toEqual([]);
   });
 
+  it('os tokens da disputa não pedem livros do acervo', async () => {
+    const [iracema] = await t.db.select().from(books).where(eq(books.title, 'Iracema'));
+    const { body } = await t.http.post('/demo/runs');
+    const res = await t.http.post(`/books/${iracema.id}/reservations`).set(bearer(body.tokens[0]));
+    expect(res.status).toBe(403);
+  });
+
   it('não aceita cadastro', async () => {
     const res = await t.http.post('/auth/register').send(newAccount);
     expect(res.status).toBe(403);
@@ -141,5 +150,13 @@ describe('com DEMO_MODE ligado', () => {
     expect(await ids()).toHaveLength(21);
     const refresh = await t.http.post('/auth/refresh').send({ refreshToken: login.body.refreshToken });
     expect(refresh.status).toBe(401);
+  });
+
+  // fica por último: deixa o banco com uma conta real
+  it('não apaga um banco que tem contas reais', async () => {
+    await t.db.delete(demoState);
+    await t.db.insert(users).values({ name: 'Real', email: 'real@escola.br', passwordHash: 'x' });
+    await expect(t.app.get(DemoService).resetIfStale()).rejects.toThrow('DEMO_MODE');
+    expect(await t.db.select().from(users).where(eq(users.email, 'real@escola.br'))).toHaveLength(1);
   });
 });

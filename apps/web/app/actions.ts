@@ -28,7 +28,9 @@ export async function signInAction(_: State, form: FormData): Promise<State> {
 export async function demoSignInAction(_: State, form: FormData): Promise<State> {
   const res = await api<{ password: string; accounts: { email: string; role: string }[] }>('/demo/accounts');
   if (!res.ok) return { message: res.message };
-  const account = res.data.accounts.find((a) => a.role === text(form, 'role'));
+  // sorteia entre as contas do papel: visitantes não dividem as mesmas reservas nem o mesmo limite
+  const matches = res.data.accounts.filter((a) => a.role === text(form, 'role'));
+  const account = matches[Math.floor(Math.random() * matches.length)];
   if (!account) return { message: 'Conta de demonstração indisponível.' };
   return { message: await signIn(account.email, res.data.password) };
 }

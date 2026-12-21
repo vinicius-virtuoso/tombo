@@ -48,7 +48,7 @@ pnpm dev                        # app em :3001, API em :3333, documentação em 
 
 E-mails de desenvolvimento aparecem no Mailpit: http://localhost:8025.
 
-Para a demonstração local, mude para `DEMO_MODE=true` em `apps/api/.env` (passar a variável antes de `pnpm dev` não funciona: o Turborepo a filtra). **Atenção: esse modo apaga o banco na subida e a cada hora.**
+Para a demonstração local, mude para `DEMO_MODE=true` em `apps/api/.env` (passar a variável antes de `pnpm dev` não funciona: o Turborepo a filtra). **Atenção: esse modo apaga o banco na subida e a cada hora.** Na primeira vez ele se recusa a apagar um banco com contas fora de `tombo.local`.
 
 ## Testes
 

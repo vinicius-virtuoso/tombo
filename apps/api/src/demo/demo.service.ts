@@ -1,11 +1,11 @@
 import { Inject, Injectable, OnApplicationBootstrap } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { desc, like, sql } from 'drizzle-orm';
+import { desc, like, notLike, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import { Clock } from '../common/clock';
 import { Env, ENV } from '../common/env';
 import { Db, DB } from '../db/db';
-import { books, copies, demoState, outbox } from '../db/schema';
+import { books, copies, demoState, outbox, users } from '../db/schema';
 import { DEMO_DOMAIN, DEMO_LIBRARIAN, DEMO_PASSWORD, DEMO_RIVALS, DEMO_STUDENTS, seedDemo } from './demo-data';
 
 const RESET_EVERY_MS = 60 * 60 * 1000;
@@ -32,6 +32,13 @@ export class DemoService implements OnApplicationBootstrap {
       const now = this.clock.now();
       const [state] = await tx.select().from(demoState);
       if (state && now.getTime() - state.lastResetAt.getTime() < RESET_EVERY_MS) return;
+      // sem reset anterior, só apaga se não houver ninguém de fora: protege de um DATABASE_URL errado
+      if (!state) {
+        const [real] = await tx.select({ id: users.id }).from(users).where(notLike(users.email, '%tombo.local')).limit(1);
+        if (real) {
+          throw new Error('DEMO_MODE recusado: o banco tem contas reais. Use um banco vazio para a demonstração.');
+        }
+      }
       await tx.execute(
         sql`truncate users, books, copies, reservations, loans, outbox, demo_state restart identity cascade`,
       );

@@ -6,6 +6,7 @@ import { AppError } from '../common/errors';
 import { withBookLock } from '../db/book-lock';
 import { Db, DB, Tx } from '../db/db';
 import { books, copies, loans, reservations, users } from '../db/schema';
+import { DEMO_RIVALS } from '../demo/demo-data';
 import { fillAvailableCopies, queuePosition } from './queue';
 import { isBlocked } from './rules';
 
@@ -24,7 +25,11 @@ export class ReservationsService {
   }
 
   request(userId: string, bookId: string) {
-    return withBookLock(this.db, bookId, async (tx) => {
+    return withBookLock(this.db, bookId, async (tx, book) => {
+      // os tokens da disputa são públicos: não podem tocar no acervo de verdade
+      if (!book.simulation && DEMO_RIVALS.some((rival) => rival.id === userId)) {
+        throw new AppError(403, 'FORBIDDEN', 'Esta conta só participa da simulação.');
+      }
       const timing = this.timing();
       if (await this.hasActive(tx, userId, bookId)) {
         throw new AppError(409, 'ALREADY_ACTIVE', 'Você já tem uma reserva ou empréstimo deste livro.');

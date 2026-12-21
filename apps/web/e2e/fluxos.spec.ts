@@ -49,10 +49,14 @@ test('do cadastro do livro até a vez do segundo aluno', async ({ browser, reque
   await noSideScroll(first);
 
   const demo = await (await request.get('http://localhost:3334/demo/accounts')).json();
-  const students = demo.accounts.filter((a: { role: string }) => a.role === 'STUDENT');
+  const firstName = await first.getByText(/^Aluno \d+$/).textContent();
+  const other = demo.accounts.find(
+    (a: { role: string; email: string }) =>
+      a.role === 'STUDENT' && a.email !== `aluno${firstName!.split(' ')[1]}@demo.tombo.local`,
+  );
   const second = await (await browser.newContext()).newPage();
   await second.goto('/entrar');
-  await second.getByLabel('E-mail').fill(students[1].email);
+  await second.getByLabel('E-mail').fill(other.email);
   await second.getByLabel('Senha', { exact: true }).fill(demo.password);
   await second.getByRole('button', { name: 'Entrar', exact: true }).click();
   await second.getByRole('link', { name: TITLE }).click();
