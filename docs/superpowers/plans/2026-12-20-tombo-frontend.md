@@ -37,9 +37,9 @@
 
 **Interfaces (Produces):** tabela `sessions(id, userId → users ON DELETE CASCADE, tokenHash único, expiresAt, replacedAt?, revokedAt?)`. `POST /auth/login` → `{ accessToken, refreshToken }`; `POST /auth/refresh {refreshToken}` → o mesmo formato; `POST /auth/logout {refreshToken}` → 204. Token opaco de 32 bytes, guardado como SHA-256, validade de 7 dias.
 
-- [ ] Testes: refresh devolve par novo que abre `/me`; o token antigo ainda funciona aos 30 s e dá 401 `SESSION_EXPIRED` aos 31 s; duas chamadas em paralelo → duas 200; expirado aos 7 dias; depois do logout → 401; banco não contém o token em claro; o papel vem do banco no refresh; a varredura apaga sessões vencidas; o reset da demo apaga as sessões.
-- [ ] Falha; implementar; `pnpm db:generate`; passa; `pnpm openapi`.
-- [ ] Commit `feat: renovação de sessão com rotação de token`.
+- [x] Testes: refresh devolve par novo que abre `/me`; o token antigo ainda funciona aos 30 s e dá 401 `SESSION_EXPIRED` aos 31 s; duas chamadas em paralelo → duas 200; expirado aos 7 dias; depois do logout → 401; banco não contém o token em claro; o papel vem do banco no refresh; a varredura apaga sessões vencidas; o reset da demo apaga as sessões.
+- [x] Falha; implementar; `pnpm db:generate`; passa; `pnpm openapi`.
+- [x] Commit `feat: renovação de sessão com rotação de token`.
 
 ### Task 2: Busca de livros (API)
 
@@ -47,8 +47,8 @@
 
 **Interfaces:** `GET /books?q=&limit=&offset=`; `q` até 100 caracteres, casa título ou autor com `ILIKE`; `total` considera o filtro.
 
-- [ ] Testes: acha por trecho do título e do autor em outra caixa; `%` e `_` são texto literal; `q` vazio lista tudo; `total` filtrado.
-- [ ] Falha; implementar; passa; `pnpm openapi`. Commit `feat: busca de livros`.
+- [x] Testes: acha por trecho do título e do autor em outra caixa; `%` e `_` são texto literal; `q` vazio lista tudo; `total` filtrado.
+- [x] Falha; implementar; passa; `pnpm openapi`. Commit `feat: busca de livros`.
 
 ### Task 3: IP do visitante atrás do Next.js (API)
 
@@ -56,8 +56,8 @@
 
 **Interfaces:** env `PROXY_SECRET` (opcional, mín. 32). Cabeçalhos `x-proxy-secret` e `x-client-ip`. Chave do limite: usuário logado; senão `x-client-ip` se o segredo conferir (`timingSafeEqual`); senão `req.ip`.
 
-- [ ] Testes: 11 logins do mesmo IP repassado → 429; outro IP repassado passa; sem segredo ou com segredo errado, o cabeçalho é ignorado.
-- [ ] Falha; implementar; passa. Commit `feat: limite por visitante atrás do proxy`.
+- [x] Testes: 11 logins do mesmo IP repassado → 429; outro IP repassado passa; sem segredo ou com segredo errado, o cabeçalho é ignorado.
+- [x] Falha; implementar; passa. Commit `feat: limite por visitante atrás do proxy`.
 
 ### Task 4: App web, identidade e sessão
 
@@ -71,10 +71,10 @@
 - `proxy.ts`: sem `tombo_access` e com `tombo_refresh`, chama `/auth/refresh` e grava os cookies na requisição e na resposta; se falhar, apaga os dois. Matcher só em `/aluno`, `/biblioteca`, `/entrar`.
 - `<Button variant="primary|secondary" pending>`: contorno irregular, preenchimento de marca-texto; `pending` desabilita.
 
-- [ ] Testes (Vitest, `fetch` falso): `api` devolve `code`/`message` do erro e `API_OFFLINE`; envia os cabeçalhos de proxy; `proxy` renova, apaga cookies no 401 e não age com acesso válido.
-- [ ] Falha; implementar; passa.
-- [ ] Manual: entrar "como aluno" e "como bibliotecária"; papel errado redireciona; reiniciar a demo leva a `/entrar`; API desligada mostra aviso.
-- [ ] Commit `feat: app web com identidade Caderno e sessão por cookie`.
+- [x] Testes (Vitest, `fetch` falso): `api` devolve `code`/`message` do erro e `API_OFFLINE`; envia os cabeçalhos de proxy; `proxy` renova, apaga cookies no 401 e não age com acesso válido.
+- [x] Falha; implementar; passa.
+- [x] Manual: entrar "como aluno" e "como bibliotecária"; papel errado redireciona; reiniciar a demo leva a `/entrar`; API desligada mostra aviso.
+- [x] Commit `feat: app web com identidade Caderno e sessão por cookie`.
 
 ### Task 5: Telas do aluno
 
@@ -82,9 +82,9 @@
 
 **Interfaces:** Consumes `api`, `requireRole('STUDENT')`, `Button`. Produces `reserve(bookId)`, `cancelReservation(id)` (Server Actions que devolvem `{ message?: string }`); `<DueDate on="YYYY-MM-DD">` (data circulada; atrasada ganha o texto "atrasado"); `isLate(dueOn, now)` no fuso de São Paulo.
 
-- [ ] Testes: `isLate` no dia do vencimento é falso e no seguinte é verdadeiro, na virada de `02:00Z`.
-- [ ] Implementar: catálogo com busca pela URL (`?q=`), livro (pedir ou entrar na fila, mostrando a posição), meus livros (prontas, na fila, emprestados); estados vazios com o próximo passo.
-- [ ] Manual em 375 px e teclado. Commit `feat: telas do aluno`.
+- [x] Testes: `isLate` no dia do vencimento é falso e no seguinte é verdadeiro, na virada de `02:00Z`.
+- [x] Implementar: catálogo com busca pela URL (`?q=`), livro (pedir ou entrar na fila, mostrando a posição), meus livros (prontas, na fila, emprestados); estados vazios com o próximo passo.
+- [x] Manual em 375 px e teclado. Commit `feat: telas do aluno`.
 
 ### Task 6: Telas da biblioteca
 
@@ -92,22 +92,22 @@
 
 **Interfaces:** Consumes `GET /reservations`, `GET /loans?open=true`, `requireRole('LIBRARIAN')`, `DueDate`. Produces `pickup(reservationId)`, `giveBack(loanId, condition)`, `saveBook`, `addCopy`, `setCopyState`.
 
-- [ ] Implementar o balcão (retiradas; devoluções com "danificado ou perdido" pedindo confirmação; atrasados primeiro) e o acervo (busca, cadastro, edição, exemplares). Cada ação confirma o que aconteceu numa região `aria-live`.
-- [ ] Manual: ciclo completo entre as duas contas. Commit `feat: balcão e acervo da biblioteca`.
+- [x] Implementar o balcão (retiradas; devoluções com "danificado ou perdido" pedindo confirmação; atrasados primeiro) e o acervo (busca, cadastro, edição, exemplares). Cada ação confirma o que aconteceu numa região `aria-live`.
+- [x] Manual: ciclo completo entre as duas contas. Commit `feat: balcão e acervo da biblioteca`.
 
 ### Task 7: Landing
 
 **Files:** Create `apps/web/app/page.tsx`, `components/landing/*`.
 
-- [ ] Seções do spec §7: título com a nota e a data circulada; os passos (pedir, retirar, devolver, fila); a disputa rodando de verdade (Server Action: `/demo/runs` + 10 pedidos em paralelo, só em modo demonstração); o que a biblioteca ganha; "Testar a demonstração"; rodapé de projeto de portfólio com links do código e da documentação.
-- [ ] Página estática fora a simulação; `pnpm build` mostra `/` como prerenderizada.
-- [ ] Capturas em 375 px e desktop, conferidas contra a direção D; movimento reduzido sem animação. Commit `feat: landing do Tombo`.
+- [x] Seções do spec §7: título com a nota e a data circulada; os passos (pedir, retirar, devolver, fila); a disputa rodando de verdade (Server Action: `/demo/runs` + 10 pedidos em paralelo, só em modo demonstração); o que a biblioteca ganha; "Testar a demonstração"; rodapé de projeto de portfólio com links do código e da documentação.
+- [x] Página estática fora a simulação; `pnpm build` mostra `/` como prerenderizada.
+- [x] Capturas em 375 px e desktop, conferidas contra a direção D; movimento reduzido sem animação. Commit `feat: landing do Tombo`.
 
 ### Task 8: Ponta a ponta e acabamento
 
 **Files:** Create `apps/web/e2e/*.spec.ts`, `playwright.config.ts`; Modify `ci.yml`, `README.md`, `docs/redis.md` se preciso.
 
-- [ ] Playwright contra a API em `DEMO_MODE` num banco próprio: (1) aluno busca, pede e vê "pronto para retirada"; bibliotecária entrega; aluno vê o prazo; bibliotecária recebe. (2) dois alunos no mesmo livro de um exemplar: o segundo vê posição 1 e passa a pronto após a devolução.
-- [ ] CI roda os e2e (instala só o Chromium).
-- [ ] README: como rodar os três apps, variáveis, publicação (`apps/web` em `tombo.`, `apps/docs` em `docs.tombo.`, ainda não feita).
-- [ ] `pnpm lint typecheck test build` num clone limpo. Commit `test: fluxos de ponta a ponta do frontend`.
+- [x] Playwright contra a API em `DEMO_MODE` num banco próprio: (1) aluno busca, pede e vê "pronto para retirada"; bibliotecária entrega; aluno vê o prazo; bibliotecária recebe. (2) dois alunos no mesmo livro de um exemplar: o segundo vê posição 1 e passa a pronto após a devolução.
+- [x] CI roda os e2e (instala só o Chromium).
+- [x] README: como rodar os três apps, variáveis, publicação (`apps/web` em `tombo.`, `apps/docs` em `docs.tombo.`, ainda não feita).
+- [x] `pnpm lint typecheck test build` num clone limpo. Commit `test: fluxos de ponta a ponta do frontend`.

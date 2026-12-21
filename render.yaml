@@ -12,6 +12,6 @@ services:
       - { key: REDIS_URL, sync: false }
       - { key: JWT_SECRET, generateValue: true }
       - { key: PROXY_SECRET, sync: false } # o mesmo valor no projeto web da Vercel
-      - { key: CORS_ORIGINS, value: https://tombo.viniciusvirtuoso.com }
+      - { key: CORS_ORIGINS, value: https://docs.tombo.viniciusvirtuoso.com } # a documentação chama a API pelo navegador
       - { key: DEMO_MODE, value: 'true' } # apaga o banco na subida e a cada hora
       - { key: TRUST_PROXY, value: '1' }
