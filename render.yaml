@@ -1,0 +1,16 @@
+# API (e o worker, no mesmo processo) no plano gratuito do Render.
+services:
+  - type: web
+    name: tombo-api
+    runtime: node
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter api build
+    startCommand: cd apps/api && node dist/db/migrate.js && node dist/main.js
+    healthCheckPath: /health
+    envVars:
+      - { key: DATABASE_URL, sync: false }
+      - { key: REDIS_URL, sync: false }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: CORS_ORIGINS, value: https://tombo.viniciusvirtuoso.com }
+      - { key: DEMO_MODE, value: 'true' } # apaga o banco na subida e a cada hora
+      - { key: TRUST_PROXY, value: '1' }

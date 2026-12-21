@@ -98,7 +98,7 @@ describe('com DEMO_MODE ligado', () => {
   it('a caixa de saída mostra só contas de demonstração', async () => {
     await loginAs(t, 'STUDENT');
     await t.db.execute(
-      `insert into outbox (dedupe_key, recipient, subject, body) values ('x', 'real@gmail.com', 's', 'b')`,
+      `insert into outbox (dedupe_key, recipient, subject, body) values ('x', 'visitante@exemplo.com', 's', 'b')`,
     );
     await simulate();
     const { body } = await t.http.get('/demo/outbox');
