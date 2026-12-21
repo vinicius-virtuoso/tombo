@@ -1,3 +1,6 @@
+import { ApiTags } from '@nestjs/swagger';
+import { Doc } from './common/doc';
+import { HealthDto } from './common/responses';
 import { Controller, DynamicModule, Get, Global, Inject, Module, OnApplicationShutdown } from '@nestjs/common';
 import { APP_PIPE } from '@nestjs/core';
 import { ZodValidationPipe } from 'nestjs-zod';
@@ -13,11 +16,13 @@ import { Clock, SystemClock } from './common/clock';
 import { Env, ENV } from './common/env';
 import { createDb, Db, DB } from './db/db';
 
+@ApiTags('Sistema')
 @SkipThrottle()
 @Controller()
 class HealthController {
   @Public()
   @Get('health')
+  @Doc('Verificar se a API está no ar', { ok: HealthDto })
   health() {
     return { status: 'ok' };
   }
