@@ -26,7 +26,7 @@ real tende a ser bem menor.
 Ao criar a instância, escolha a política de memória `noeviction`, que o BullMQ exige.
 
 **Recomendação: Render Key Value.** A perda de dados não afeta o sistema: o banco é a verdade e o
-agendamento é recriado na reconexão (há teste para isso). A decisão é do Vinicius.
+agendamento é recriado na reconexão (há teste para isso). Declarada no `render.yaml`.
 
 ## Outros limites consultados
 
