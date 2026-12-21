@@ -1,0 +1,9 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "build": { "outputs": ["dist/**", ".next/**", "!.next/cache/**", "out/**"], "inputs": ["$TURBO_DEFAULT$", "../api/openapi.json"], "env": ["NEXT_PUBLIC_API_URL"] },
+    "typecheck": {},
+    "test": { "cache": false, "passThroughEnv": ["TEST_DATABASE_URL", "REDIS_URL", "CI"] },
+    "dev": { "cache": false, "persistent": true }
+  }
+}
