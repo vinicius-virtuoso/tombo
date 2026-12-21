@@ -1,0 +1,83 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { asc, count, eq, getTableColumns, sql } from 'drizzle-orm';
+import { AppError } from '../common/errors';
+import { withBookLock } from '../db/book-lock';
+import { Db, DB } from '../db/db';
+import { isUniqueViolation } from '../db/errors';
+import { books, copies } from '../db/schema';
+import { AddCopyDto, CreateBookDto, PageDto, UpdateBookDto, UpdateCopyDto } from './books.dto';
+
+const notFound = (what: string) => new AppError(404, 'NOT_FOUND', `${what} não encontrado.`);
+
+// colunas escritas por extenso: dentro da subconsulta o drizzle não qualifica a tabela externa
+const withCounts = {
+  ...getTableColumns(books),
+  availableCopies: sql<number>`(select count(*)::int from copies c where c.book_id = books.id and c.state = 'available')`,
+  queueSize: sql<number>`(select count(*)::int from reservations r where r.book_id = books.id and r.status = 'waiting')`,
+};
+
+@Injectable()
+export class BooksService {
+  constructor(@Inject(DB) private readonly db: Db) {}
+
+  async list({ limit, offset }: PageDto) {
+    const items = await this.db
+      .select(withCounts)
+      .from(books)
+      .orderBy(asc(books.title), asc(books.id))
+      .limit(limit)
+      .offset(offset);
+    const [{ total }] = await this.db.select({ total: count() }).from(books);
+    return { items, total };
+  }
+
+  async detail(id: string) {
+    const [book] = await this.db.select(withCounts).from(books).where(eq(books.id, id));
+    if (!book) throw notFound('Livro');
+    const list = await this.db
+      .select({ id: copies.id, code: copies.code, state: copies.state })
+      .from(copies)
+      .where(eq(copies.bookId, id))
+      .orderBy(asc(copies.code));
+    return { ...book, copies: list };
+  }
+
+  async create(data: CreateBookDto) {
+    const [book] = await this.db.insert(books).values(data).returning();
+    return this.detail(book.id);
+  }
+
+  async update(id: string, data: UpdateBookDto) {
+    const [book] = await this.db.update(books).set(data).where(eq(books.id, id)).returning();
+    if (!book) throw notFound('Livro');
+    return this.detail(id);
+  }
+
+  addCopy(bookId: string, { code }: AddCopyDto) {
+    return withBookLock(this.db, bookId, async (tx) => {
+      try {
+        const [copy] = await tx.insert(copies).values({ bookId, code }).returning();
+        return copy;
+      } catch (error) {
+        if (isUniqueViolation(error)) {
+          throw new AppError(409, 'CODE_TAKEN', 'Já existe um exemplar com esse tombo.');
+        }
+        throw error;
+      }
+    });
+  }
+
+  async updateCopy(id: string, { state }: UpdateCopyDto) {
+    const [found] = await this.db.select().from(copies).where(eq(copies.id, id));
+    if (!found) throw notFound('Exemplar');
+    return withBookLock(this.db, found.bookId, async (tx) => {
+      // relê dentro do bloqueio: o estado pode ter mudado desde a primeira leitura
+      const [copy] = await tx.select().from(copies).where(eq(copies.id, id));
+      if (copy.state !== 'available' && copy.state !== 'unavailable') {
+        throw new AppError(409, 'INVALID_STATE', 'O exemplar está reservado ou emprestado.');
+      }
+      const [updated] = await tx.update(copies).set({ state }).where(eq(copies.id, id)).returning();
+      return updated;
+    });
+  }
+}

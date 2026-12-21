@@ -3,6 +3,7 @@ import { APP_PIPE } from '@nestjs/core';
 import { ZodValidationPipe } from 'nestjs-zod';
 import { AuthModule } from './auth/auth.module';
 import { Public } from './auth/auth.decorators';
+import { BooksModule } from './books/books.module';
 import { Clock, SystemClock } from './common/clock';
 import { Env, ENV } from './common/env';
 import { createDb, Db, DB } from './db/db';
@@ -43,7 +44,7 @@ export class AppModule {
   static forRoot(env: Env): DynamicModule {
     return {
       module: AppModule,
-      imports: [CoreModule.forRoot(env), AuthModule],
+      imports: [CoreModule.forRoot(env), AuthModule, BooksModule],
       controllers: [HealthController],
       providers: [{ provide: APP_PIPE, useClass: ZodValidationPipe }],
     };
