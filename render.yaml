@@ -11,7 +11,7 @@ services:
     name: tombo-api
     runtime: node
     plan: free
-    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter api build
+    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm --filter api build
     startCommand: cd apps/api && node dist/db/migrate.js && node dist/main.js
     healthCheckPath: /health
     envVars:
