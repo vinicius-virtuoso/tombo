@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { Env, ENV } from '../common/env';
 import { hash, verify } from 'argon2';
 import { eq } from 'drizzle-orm';
 import { AppError } from '../common/errors';
@@ -17,9 +18,14 @@ export class AuthService {
   constructor(
     @Inject(DB) private readonly db: Db,
     private readonly jwt: JwtService,
+    @Inject(ENV) private readonly env: Env,
   ) {}
 
   async register({ name, email, password }: RegisterDto) {
+    // na demonstração nada de visitante é guardado nem aparece na caixa de saída
+    if (this.env.DEMO_MODE) {
+      throw new AppError(403, 'REGISTRATION_DISABLED', 'Cadastro desativado na demonstração.');
+    }
     try {
       const [user] = await this.db
         .insert(users)

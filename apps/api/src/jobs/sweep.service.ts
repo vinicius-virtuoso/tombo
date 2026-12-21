@@ -4,6 +4,7 @@ import { Clock } from '../common/clock';
 import { Env, ENV } from '../common/env';
 import { withBookLock } from '../db/book-lock';
 import { Db, DB } from '../db/db';
+import { DemoService } from '../demo/demo.service';
 import { books, copies, loans, outbox, reservations, users } from '../db/schema';
 import { Mailer } from '../mail/mailer';
 import { fillAvailableCopies } from '../reservations/queue';
@@ -19,9 +20,11 @@ export class SweepService {
     @Inject(ENV) private readonly env: Env,
     private readonly clock: Clock,
     private readonly mailer: Mailer,
+    private readonly demo: DemoService,
   ) {}
 
   async run() {
+    await this.demo.resetIfStale();
     await this.expireReservations();
     await this.promoteWaiting();
     await this.queueOverdueNotices();

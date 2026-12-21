@@ -2,6 +2,7 @@ import { Inject, Injectable, Logger, Module, OnModuleDestroy, OnModuleInit } fro
 import { Queue, Worker } from 'bullmq';
 import IORedis from 'ioredis';
 import { Env, ENV } from '../common/env';
+import { DemoModule } from '../demo/demo.module';
 import { Mailer, NoopMailer, SmtpMailer } from '../mail/mailer';
 import { SweepService } from './sweep.service';
 
@@ -45,6 +46,7 @@ class Scheduler implements OnModuleInit, OnModuleDestroy {
 }
 
 @Module({
+  imports: [DemoModule],
   providers: [
     SweepService,
     Scheduler,
