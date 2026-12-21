@@ -13,6 +13,14 @@ Marcação: **[aprovado]** = dito pelo Vinicius; **[proposta]** = sugerido, sem 
   - as animações;
   - as cores de destaque (o fundo grafite é a exceção permitida).
 - **Landing page de produto comercial** [aprovado], além das telas de uso.
+- **Público da landing: bibliotecas escolares** [aprovado].
+
+## Direção visual
+
+- **D, Caderno** [aprovado]. Se não agradar no futuro, a reserva é a **A, Carimbo** [aprovado]. As cinco direções estão em [docs/design/direcoes-visuais.html](../../design/direcoes-visuais.html).
+- Papel pautado claro, azul de caneta #1c2b6b, marca-texto #ffe45c, vermelho de correção #e5383b. Fontes Gochi Hand (títulos) e Lexend (texto).
+- Botões de contorno irregular que se preenchem como marca-texto; animação da data sendo circulada.
+- Letra de mão só na landing e em títulos; telas com dados usam Lexend, para não cansar [proposta].
 
 ## Observações
 
@@ -22,7 +30,5 @@ Marcação: **[aprovado]** = dito pelo Vinicius; **[proposta]** = sugerido, sem 
 
 ## Em aberto
 
-1. Público da landing.
-2. Direção visual (fonte, cores, botões, animações).
-3. Onde o app vive no monorepo (proposta: `apps/web`, Next.js).
-4. Lacunas da API para uso diário: sessão de 1 h sem renovação, sem busca de livros, sem lista de alunos.
+1. Onde o app vive no monorepo (proposta: `apps/web`, Next.js).
+2. Lacunas da API para uso diário: sessão de 1 h sem renovação, sem busca de livros, sem lista de alunos.

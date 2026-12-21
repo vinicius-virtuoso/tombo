@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tombo: 3 direções (rascunho descartável)</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Young+Serif&family=Figtree:wght@400;600;700&family=Unbounded:wght@500;700&family=Onest:wght@400;600&family=Gochi+Hand&family=Lexend:wght@400;600&family=Archivo:wdth,wght@62..125,400;62..125,800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#222}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #ff2e88;outline-offset:3px}
+.tabs{position:sticky;top:0;z-index:9;display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px;background:#fff;border-bottom:1px solid #ccc}
+.tabs button{padding:8px 14px;border:1px solid #999;background:#fff;border-radius:6px}
+.tabs button[aria-selected=true]{background:#111;color:#fff;border-color:#111}
+.dir{display:none;min-height:calc(100vh - 57px);padding:clamp(24px,5vw,64px)}
+.dir.on{display:block}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:48px;align-items:center;max-width:1100px;margin:0 auto}
+.actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
+.spec{max-width:1100px;margin:56px auto 0;font-size:14px;line-height:1.6;opacity:.85}
+nav.fake{max-width:1100px;margin:0 auto 48px;display:flex;justify-content:space-between;align-items:center}
+
+/* A: Carimbo */
+#a{background:#eef1f6;color:#14213d;font-family:'Atkinson Hyperlegible',sans-serif}
+#a h1,#a .logo{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.02em}
+#a h1{font-size:clamp(36px,5vw,62px);line-height:1.02}
+#a p.lead{font-size:19px;line-height:1.55;margin-top:20px;max-width:46ch}
+#a .logo{font-size:26px;color:#1f3a93}
+#a .btn{padding:14px 22px;border:2px solid #1f3a93;border-radius:4px;font-weight:700;box-shadow:4px 4px 0 #1f3a93;transition:transform .08s,box-shadow .08s}
+#a .btn:active{transform:translate(4px,4px);box-shadow:0 0 0 #1f3a93}
+#a .p{background:#1f3a93;color:#fff;box-shadow:4px 4px 0 #c81e63}
+#a .s{background:#fff;color:#1f3a93}
+#a .slip{background:#fff;border:2px solid #1f3a93;padding:24px;max-width:380px;justify-self:center;width:100%;transform:rotate(1.2deg)}
+#a .slip h2{font-family:'Bricolage Grotesque';font-size:22px;margin-bottom:12px}
+#a .row{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #9fb0d8;min-height:54px}
+#a .stamp{font-family:'Bricolage Grotesque';font-weight:800;color:#c81e63;border:3px solid #c81e63;border-radius:6px;padding:3px 10px;transform:rotate(-7deg)}
+#a.play .stamp{animation:thump .35s cubic-bezier(.2,1.6,.4,1) both;animation-delay:var(--d)}
+@keyframes thump{from{opacity:0;transform:scale(2.4) rotate(-20deg)}}
+
+/* B: Estante */
+#b{background:#0e4a43;color:#fff8e6;font-family:'Figtree',sans-serif}
+#b h1,#b .logo{font-family:'Young Serif',serif;font-weight:400}
+#b h1{font-size:clamp(36px,5vw,58px);line-height:1.12}
+#b p.lead{font-size:19px;line-height:1.55;margin-top:20px;max-width:46ch;color:#d5ebe2}
+#b .logo{font-size:28px}
+#b .btn{padding:15px 28px;border-radius:99px;border:0;font-weight:700;transition:transform .2s cubic-bezier(.3,1.8,.5,1)}
+#b .btn:hover{transform:translateY(-4px) rotate(-1.5deg)}
+#b .p{background:#ffd23f;color:#3b2b00}
+#b .s{background:transparent;color:#fff8e6;box-shadow:inset 0 0 0 2px #fff8e6}
+#b .shelf{display:flex;align-items:flex-end;justify-content:center;gap:6px;border-bottom:14px solid #c98f4e;height:320px;padding:0 8px}
+#b .book{width:44px;border-radius:5px 5px 2px 2px;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;font-family:'Young Serif';font-size:14px;color:#1d1d1d;transition:transform .25s}
+#b .book:hover{transform:translateY(-14px)}
+#b .pick{position:relative}
+#b .tag{position:absolute;bottom:calc(100% + 10px);left:50%;writing-mode:horizontal-tb;background:#fff8e6;color:#0e4a43;padding:6px 12px;border-radius:8px;white-space:nowrap;transform:translateX(-50%);font:700 14px 'Figtree'}
+#b.play .pick{animation:pull .9s cubic-bezier(.3,1.5,.5,1) .5s both}
+#b.play .tag{animation:pop .4s 1.3s both}
+@keyframes pull{from{transform:translateY(0)}to{transform:translateY(-34px)}}
+#b .pick{transform:translateY(-34px)}
+@keyframes pop{from{opacity:0;transform:translateX(-50%) scale(.6)}}
+
+/* C: Fila */
+#c{background:#17181b;color:#f3f1ff;font-family:'Onest',sans-serif}
+#c h1,#c .logo{font-family:'Unbounded',sans-serif;font-weight:700}
+#c h1{font-size:clamp(28px,3.6vw,44px);line-height:1.25}
+#c p.lead{font-size:18px;line-height:1.6;margin-top:20px;max-width:46ch;color:#c4c1d8}
+#c .logo{font-size:20px}
+#c .btn{padding:15px 24px;border-radius:14px;border:0;font-weight:600;background-size:220% 100%;background-position:100% 0;transition:background-position .35s}
+#c .btn:hover{background-position:0 0}
+#c .p{background-image:linear-gradient(90deg,#ff8fc7 50%,#b9a2ff 50%);color:#1d1038}
+#c .s{background-image:linear-gradient(90deg,#35304d 50%,#24222e 50%);color:#f3f1ff}
+#c .queue{display:grid;gap:10px;max-width:400px;width:100%;justify-self:center}
+#c .who{display:flex;justify-content:space-between;padding:16px 20px;border-radius:18px;background:#24222e}
+#c .who:first-child{background:#b9a2ff;color:#1d1038;font-weight:600}
+#c .who:nth-child(2){margin:0 14px}#c .who:nth-child(3){margin:0 28px}
+#c.play .who{animation:advance .6s cubic-bezier(.2,.9,.2,1) both;animation-delay:var(--d)}
+@keyframes advance{from{transform:translateY(60px)}}
+
+
+/* D: Caderno */
+#d{color:#1c2b6b;font-family:'Lexend',sans-serif;background:#fdfdfb linear-gradient(#cfe0f5 1px,transparent 1px) 0 0/100% 32px}
+#d h1,#d .logo{font-family:'Gochi Hand',cursive;font-weight:400}
+#d h1{font-size:clamp(46px,6vw,76px);line-height:1}
+#d p.lead{font-size:18px;line-height:32px;margin-top:20px;max-width:46ch}
+#d .logo{font-size:36px}
+#d .btn{padding:14px 24px;border:2.5px solid #1c2b6b;border-radius:18px 6px 20px 8px/8px 20px 6px 18px;font-weight:600;color:#1c2b6b;background:linear-gradient(#ffe45c,#ffe45c) left/0 100% no-repeat #fff;transition:background-size .3s}
+#d .btn:hover{background-size:100% 100%}
+#d .p{background-color:#ffe45c}
+#d .note{background:#fff;border:2px solid #1c2b6b;border-radius:6px;padding:28px;max-width:380px;width:100%;justify-self:center;font-family:'Gochi Hand';font-size:30px;line-height:1.7;box-shadow:0 14px 28px -18px #1c2b6b}
+#d .due{position:relative;display:inline-block;padding:0 10px}
+#d .due svg{position:absolute;left:-8px;top:-4px;width:calc(100% + 16px);height:calc(100% + 8px);overflow:visible}
+#d .due path{fill:none;stroke:#e5383b;stroke-width:3;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:0}
+#d.play .due path{animation:draw 1s ease-out .4s backwards}
+@keyframes draw{from{stroke-dashoffset:420}}
+
+/* E: Painel */
+#e{background:#2338c9;color:#fff;font-family:'Archivo',sans-serif}
+#e h1,#e .logo{font-weight:800;font-stretch:122%}
+#e h1{font-size:clamp(34px,4.6vw,58px);line-height:1.04}
+#e p.lead{font-size:19px;line-height:1.55;margin-top:20px;max-width:46ch;color:#dfe3ff}
+#e .logo{font-size:24px}
+#e .btn{padding:16px 26px;border:0;border-radius:0;font-weight:800;font-stretch:110%;transition:font-stretch .25s,background-color .25s}
+#e .btn:hover{font-stretch:125%}
+#e .p{background:#ff8a1f;color:#1b1003}
+#e .s{background:#fff;color:#2338c9}
+#e .board{background:#0e1544;padding:20px;max-width:440px;width:100%;justify-self:center;display:grid;gap:10px}
+#e .line{display:flex;justify-content:space-between;gap:12px;align-items:center}
+#e .flap{display:flex;gap:3px}
+#e .flap b{display:grid;place-items:center;width:21px;height:32px;background:#1d2766;font-size:17px;border-bottom:1px solid #0e1544;transform-origin:center}
+#e .line:last-child .flap b{color:#ff8a1f}
+#e.play .flap b{animation:flip .45s ease-in both;animation-delay:var(--d)}
+@keyframes flip{from{transform:rotateX(-95deg)}}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="tabs" role="tablist" aria-label="Direções">
+  <button role="tab" data-t="a" aria-selected="true">A. Carimbo</button>
+  <button role="tab" data-t="b" aria-selected="false">B. Estante</button>
+  <button role="tab" data-t="c" aria-selected="false">C. Fila</button>
+  <button role="tab" data-t="d" aria-selected="false">D. Caderno</button>
+  <button role="tab" data-t="e" aria-selected="false">E. Painel</button>
+  <button id="replay">Repetir animação</button>
+</div>
+
+<section class="dir on play" id="a">
+  <nav class="fake"><span class="logo">tombo</span><button class="btn s">Entrar</button></nav>
+  <div class="hero">
+    <div>
+      <h1>Todo livro volta.<br>E o próximo aluno já sabe.</h1>
+      <p class="lead">Empréstimos, fila de espera e prazos da biblioteca da escola em um só lugar. Quando um exemplar volta, ele é separado para quem esperava.</p>
+      <div class="actions"><button class="btn p">Testar a demonstração</button><button class="btn s">Ver como funciona</button></div>
+    </div>
+    <div class="slip" aria-label="Exemplo de ficha de empréstimo">
+      <h2>Dom Casmurro</h2>
+      <div class="row"><span>Ana, 8º B</span><span class="stamp" style="--d:.3s">16 DEZ</span></div>
+      <div class="row"><span>Devolveu</span><span class="stamp" style="--d:.8s">21 DEZ</span></div>
+      <div class="row"><span>Reservado para Bruno</span><span class="stamp" style="--d:1.3s">SEPARADO</span></div>
+    </div>
+  </div>
+  <p class="spec">Fontes: Bricolage Grotesque e Atkinson Hyperlegible (feita para leitura fácil). Fundo claro, azul tinteiro e rosa de carimbo. Botões com sombra dura que afundam no clique. Animação: carimbos batendo na ficha.</p>
+</section>
+
+<section class="dir" id="b">
+  <nav class="fake"><span class="logo">Tombo</span><button class="btn s">Entrar</button></nav>
+  <div class="hero">
+    <div>
+      <h1>A estante da escola, sempre em dia</h1>
+      <p class="lead">O aluno pede pelo sistema, a biblioteca separa o exemplar e todo mundo sabe o prazo.</p>
+      <div class="actions"><button class="btn p">Testar a demonstração</button><button class="btn s">Ver como funciona</button></div>
+    </div>
+    <div class="shelf" aria-label="Estante com um livro reservado">
+      <div class="book" style="height:220px;background:#ff8a70">Iracema</div>
+      <div class="book" style="height:260px;background:#9ad7f0">O Cortiço</div>
+      <div class="book" style="height:200px;background:#f4a6cf">Senhora</div>
+      <div class="book pick" style="height:250px;background:#ffd23f">Dom Casmurro<span class="tag">Separado para você</span></div>
+      <div class="book" style="height:230px;background:#b9e28c">Vidas Secas</div>
+      <div class="book" style="height:275px;background:#cbb7ff">O Ateneu</div>
+    </div>
+  </div>
+  <p class="spec">Fontes: Young Serif e Figtree. Verde profundo de quadro-negro, amarelo e lombadas coloridas. Botões em pílula que saltam. Animação: o livro pedido sai da estante; os outros levantam ao passar o mouse.</p>
+</section>
+
+<section class="dir" id="c">
+  <nav class="fake"><span class="logo">tombo</span><button class="btn s">Entrar</button></nav>
+  <div class="hero">
+    <div>
+      <h1>Fim da lista de espera no caderno</h1>
+      <p class="lead">Cada aluno vê sua posição na fila do livro, e a biblioteca vê o que precisa separar hoje.</p>
+      <div class="actions"><button class="btn p">Testar a demonstração</button><button class="btn s">Ver como funciona</button></div>
+    </div>
+    <div class="queue" aria-label="Exemplo de fila de um livro">
+      <div class="who" style="--d:.2s"><span>Ana</span><span>sua vez</span></div>
+      <div class="who" style="--d:.45s"><span>Bruno</span><span>1º na fila</span></div>
+      <div class="who" style="--d:.7s"><span>Caio</span><span>2º na fila</span></div>
+    </div>
+  </div>
+  <p class="spec">Fontes: Unbounded e Onest. Grafite com lilás e rosa. Botões que trocam de cor deslizando. Animação: a fila entrando em ordem.</p>
+</section>
+
+<section class="dir" id="d">
+  <nav class="fake"><span class="logo">tombo</span><button class="btn s">Entrar</button></nav>
+  <div class="hero">
+    <div>
+      <h1>A biblioteca saiu do caderno</h1>
+      <p class="lead">Quem pegou, quem espera e quando volta. A escola para de anotar à mão e o aluno acompanha pelo celular.</p>
+      <div class="actions"><button class="btn p">Testar a demonstração</button><button class="btn s">Ver como funciona</button></div>
+    </div>
+    <div class="note" aria-label="Exemplo de anotação de empréstimo">
+      Dom Casmurro<br>com a Ana, 8º B<br>volta em
+      <span class="due">21/12<svg viewBox="0 0 120 50" preserveAspectRatio="none" aria-hidden="true"><path d="M62 4C20 2 3 14 6 27s30 21 62 19 50-12 47-25S84 3 44 8"/></svg></span><br>depois é do Bruno
+    </div>
+  </div>
+  <p class="spec">Fontes: Gochi Hand (títulos, letra de mão) e Lexend. Papel pautado, azul de caneta, marca-texto amarelo. Botões que se preenchem como marca-texto. Animação: a data sendo circulada.</p>
+</section>
+
+<section class="dir" id="e">
+  <nav class="fake"><span class="logo">TOMBO</span><button class="btn s">Entrar</button></nav>
+  <div class="hero">
+    <div>
+      <h1>Chegou a sua vez de ler</h1>
+      <p class="lead">O sistema da biblioteca mostra o que está separado, o que está emprestado e quem vem depois.</p>
+      <div class="actions"><button class="btn p">Testar a demonstração</button><button class="btn s">Ver como funciona</button></div>
+    </div>
+    <div class="board" aria-label="Painel: Casmurro separado, Iracema emprestado"></div>
+  </div>
+  <p class="spec">Fonte: Archivo, em larguras diferentes. Azul-cobalto, laranja e branco. Botões retos que alargam o texto. Animação: painel de letras que giram, como em rodoviária.</p>
+</section>
+
+<script>
+document.querySelector('#e .board').innerHTML = [['CASMURRO','SEPARADO'],['IRACEMA','DIA 21'],['CORTIÇO','NA FILA']]
+  .map((row, r) => '<div class="line" aria-hidden="true">' + row.map((word, w) => '<span class="flap">' +
+    [...word.padEnd(8)].map((c, i) => `<b style="--d:${(r * .25 + (w * 8 + i) * .04).toFixed(2)}s">${c === ' ' ? '' : c}</b>`).join('') + '</span>').join('') + '</div>').join('');
+const show = id => {
+  document.querySelectorAll('.dir').forEach(s => s.classList.remove('on','play'));
+  document.querySelectorAll('[role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.t === id));
+  const el = document.getElementById(id); el.classList.add('on'); void el.offsetWidth; el.classList.add('play');
+};
+document.querySelectorAll('[role=tab]').forEach(b => b.onclick = () => show(b.dataset.t));
+document.getElementById('replay').onclick = () => show(document.querySelector('.dir.on').id);
+</script>
+</body>
+</html>
