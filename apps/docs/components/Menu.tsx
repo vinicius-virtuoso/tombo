@@ -12,7 +12,6 @@ export function Menu({ children }: { children: React.ReactNode }) {
   return (
     <nav
       aria-label="Seções"
-      className="contents"
       onKeyDown={(event) => {
         if (event.key !== 'Escape' || !open) return;
         setOpenedOn(null);
@@ -21,7 +20,7 @@ export function Menu({ children }: { children: React.ReactNode }) {
     >
       <button
         type="button"
-        className="btn-ghost col-start-2 row-span-2 row-start-1 self-center px-3! lg:hidden"
+        className="btn-ghost absolute right-0 top-0 px-3! lg:hidden"
         aria-expanded={open}
         aria-controls="menu"
         aria-label="Menu"
@@ -34,7 +33,7 @@ export function Menu({ children }: { children: React.ReactNode }) {
       {/* também fecha ao tocar no link da página atual */}
       <ul
         id="menu"
-        className={`${open ? 'flex' : 'hidden'} card col-span-2 mt-3 flex-col gap-1 p-2! lg:mt-4 lg:flex lg:border-0 lg:bg-transparent lg:p-0! lg:shadow-none`}
+        className={`${open ? 'flex' : 'hidden'} card mt-3 flex-col gap-1 p-2! lg:mt-4 lg:flex lg:border-0 lg:bg-transparent lg:p-0! lg:shadow-none`}
         onClick={() => setOpenedOn(null)}
       >
         {children}

@@ -5,6 +5,7 @@ import { TEST_DATABASE_URL } from './test-env';
 export default async function globalSetup() {
   const url = new URL(TEST_DATABASE_URL);
   const name = url.pathname.slice(1);
+  if (!name.endsWith('_test')) throw new Error('os testes só recriam bancos terminados em _test');
   url.pathname = '/postgres';
   const client = new Client({ connectionString: url.toString() });
   await client.connect();

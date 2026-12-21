@@ -23,11 +23,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Pular para o conteúdo
         </a>
         <div className="mx-auto max-w-6xl px-4 py-6 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10">
-          <header className="mb-8 grid grid-cols-[1fr_auto] content-start lg:sticky lg:top-6 lg:block lg:self-start">
+          <header className="relative mb-8 lg:sticky lg:top-6 lg:self-start">
             <Link href="/" className="font-hand text-4xl">
               tombo
             </Link>
-            <p className="col-start-1 text-xs text-muted">API v{version}</p>
+            <p className="text-xs text-muted">API v{version}</p>
             <Menu>
                 <li><Link className={link} href="/">Visão geral</Link></li>
                 <li><Link className={link} href="/demo">Simulação</Link></li>

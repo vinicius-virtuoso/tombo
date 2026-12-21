@@ -144,3 +144,22 @@ it('cancelamento e pedido novo em paralelo nunca deixam exemplar parado com fila
     expect(await mine(b)).toMatchObject([{ status: 'ready' }]);
   }
 });
+
+it('devolução e pedido novo em paralelo nunca deixam exemplar parado com fila', async () => {
+  for (let round = 0; round < 20; round++) {
+    await resetDb(t.db);
+    const [a, b] = await students(2);
+    const staff = await loginAs(t, 'LIBRARIAN');
+    const { bookId } = await createBook(t, 1);
+    const first = await reserve(a, bookId);
+    const loan = await t.http.post(`/reservations/${first.body.id}/pickup`).set(bearer(staff.token));
+    const [returned] = await Promise.all([
+      t.http.post(`/loans/${loan.body.loanId ?? loan.body.id}/return`).set(bearer(staff.token)),
+      reserve(b, bookId),
+    ]);
+    expect(returned.status).toBe(200);
+    const [copy] = await t.db.select().from(copies).where(eq(copies.bookId, bookId));
+    expect(copy.state).toBe('reserved');
+    expect(await mine(b)).toMatchObject([{ status: 'ready' }]);
+  }
+});

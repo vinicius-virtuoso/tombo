@@ -29,11 +29,21 @@ test('do cadastro do livro até a vez do segundo aluno', async ({ browser, reque
   await librarian.getByLabel('Título', { exact: true }).fill(TITLE);
   await librarian.getByLabel('Autor', { exact: true }).fill('Carolina Maria de Jesus');
   await librarian.getByRole('button', { name: 'Cadastrar', exact: true }).click();
-  await expect(librarian.getByText('Livro salvo.')).toBeVisible();
+  await expect(librarian.getByText('Livro salvo.')).toBeFocused();
+  await expect(librarian).toHaveURL(/\/acervo$/);
   await librarian.getByRole('link', { name: TITLE }).click();
   await librarian.getByLabel('Número de tombo').fill('E2E-1');
   await librarian.getByRole('button', { name: 'Adicionar exemplar' }).click();
   await expect(librarian.getByText('Exemplar atualizado.')).toBeVisible();
+
+  const synopsis = librarian.getByLabel('Sinopse (opcional)');
+  for (const value of ['Diário de uma catadora.', '']) {
+    await synopsis.fill(value);
+    await librarian.getByRole('button', { name: 'Salvar' }).click();
+    await expect(librarian.getByText('Livro salvo.')).toBeFocused();
+    await librarian.reload();
+    await expect(synopsis).toHaveValue(value);
+  }
 
   const first = await enter(browser, 'Entrar como aluno');
   await expect(first.getByRole('link', { name: /Dom Casmurro/ })).toBeVisible();
@@ -46,6 +56,7 @@ test('do cadastro do livro até a vez do segundo aluno', async ({ browser, reque
   await first.getByRole('link', { name: TITLE }).click();
   await first.getByRole('button', { name: 'Pedir este livro' }).click();
   await expect(first.getByText('Separado para você.')).toBeVisible();
+  await expect(first.getByText(/Retire no balcão até \d{2}\/\d{2} às \d{2}:\d{2}\./)).toBeVisible();
   await noSideScroll(first);
 
   const demo = await (await request.get('http://localhost:3334/demo/accounts')).json();
@@ -70,6 +81,21 @@ test('do cadastro do livro até a vez do segundo aluno', async ({ browser, reque
   await first.reload();
   await expect(card(first, TITLE)).toContainText('Devolver até');
 
+  const damaged = card(librarian, TITLE).getByRole('checkbox');
+  await damaged.check();
+  let asked = '';
+  librarian.once('dialog', (dialog) => {
+    asked = dialog.message();
+    void dialog.dismiss();
+  });
+  await card(librarian, TITLE).getByRole('button', { name: 'Receber' }).click();
+  await expect.poll(() => asked).toContain('sai de circulação');
+  await expect(card(librarian, TITLE).getByRole('button', { name: 'Receber' })).toBeEnabled();
+  await first.reload();
+  await expect(card(first, TITLE)).toContainText('Devolver até');
+
+  // o React limpa o formulário depois de um envio; garante a caixa desmarcada
+  await damaged.uncheck();
   await card(librarian, TITLE).getByRole('button', { name: 'Receber' }).click();
   await expect(librarian.getByText('Devolução registrada.')).toBeVisible();
   await second.reload();

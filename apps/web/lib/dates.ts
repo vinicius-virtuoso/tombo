@@ -11,3 +11,8 @@ export const isLate = (dueOn: string, now: Date) => day.format(now) > dueOn;
 export const formatDay = (date: string) => date.slice(0, 10).split('-').reverse().slice(0, 2).join('/');
 
 export const formatInstant = (instant: string) => formatDay(day.format(new Date(instant)));
+
+const hour = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+
+/** A reserva vence num instante: só o dia faria o aluno chegar tarde. */
+export const formatDeadline = (instant: string) => `${formatInstant(instant)} às ${hour.format(new Date(instant))}`;

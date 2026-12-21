@@ -3,7 +3,7 @@ import { giveBack, pickup } from '@/app/actions';
 import { ActionForm } from '@/components/ActionForm';
 import { DueDate } from '@/components/DueDate';
 import { Aviso, Empty, Failure } from '@/components/Notice';
-import { formatInstant } from '@/lib/dates';
+import { formatDeadline } from '@/lib/dates';
 import { api } from '@/lib/session';
 import type { LoanList, ReadyList } from '@/lib/types';
 
@@ -31,7 +31,7 @@ export default async function Desk({ searchParams }: { searchParams: Promise<{ a
           <div key={r.id} className="note flex flex-wrap items-center justify-between gap-3">
             <p>
               <span className="block font-semibold">{r.title}</span>
-              {r.userName}, tombo {r.copyCode}, até {formatInstant(r.expiresAt!)}
+              {r.userName}, tombo {r.copyCode}, até {formatDeadline(r.expiresAt!)}
             </p>
             <ActionForm action={pickup} label="Entregar" hidden={{ id: r.id }} />
           </div>
@@ -46,10 +46,13 @@ export default async function Desk({ searchParams }: { searchParams: Promise<{ a
               <span className="block font-semibold">{l.title}</span>
               {l.userName}, tombo {l.copyCode}, vence <DueDate on={l.dueOn} />
             </p>
-            <ActionForm action={giveBack} label="Receber" hidden={{ id: l.id }} className="flex flex-wrap items-center gap-4">
+            <ActionForm action={giveBack} label="Receber" hidden={{ id: l.id }}
+              className="flex flex-wrap items-center gap-4"
+              confirmWhen={{ field: 'damaged', message: `O exemplar ${l.copyCode} de "${l.title}" sai de circulação. Confirmar?` }}
+            >
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" name="damaged" className="size-6 accent-ink" />
-                Voltou danificado (sai de circulação)
+                Voltou danificado ou foi perdido (sai de circulação)
               </label>
             </ActionForm>
           </div>

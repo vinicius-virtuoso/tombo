@@ -59,7 +59,7 @@ export async function giveBack(_: State, form: FormData) {
 const bookFields = (form: FormData) => ({
   title: text(form, 'title'),
   author: text(form, 'author'),
-  synopsis: text(form, 'synopsis') || undefined,
+  synopsis: text(form, 'synopsis'),
 });
 
 export async function createBook(_: State, form: FormData) {

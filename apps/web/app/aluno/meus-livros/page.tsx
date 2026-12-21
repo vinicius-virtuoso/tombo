@@ -4,7 +4,7 @@ import { cancelReservation } from '@/app/actions';
 import { ActionForm } from '@/components/ActionForm';
 import { DueDate } from '@/components/DueDate';
 import { Aviso, Empty, Failure } from '@/components/Notice';
-import { formatInstant } from '@/lib/dates';
+import { formatDeadline, formatInstant } from '@/lib/dates';
 import { api } from '@/lib/session';
 import type { MyLoan, MyReservation } from '@/lib/types';
 
@@ -37,7 +37,7 @@ export default async function MyBooks({ searchParams }: { searchParams: Promise<
               <p>
                 <span className="block font-semibold">{r.title}</span>
                 {r.status === 'ready'
-                  ? <span className="bg-mark">Separado para você. Retire no balcão até {formatInstant(r.expiresAt!)}.</span>
+                  ? <span className="bg-mark">Separado para você. Retire no balcão até {formatDeadline(r.expiresAt!)}.</span>
                   : <>Na fila, posição {r.position}.</>}
               </p>
               <ActionForm action={cancelReservation} label="Cancelar" variant="secondary" hidden={{ id: r.id }} />
