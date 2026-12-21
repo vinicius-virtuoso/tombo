@@ -1,15 +1,26 @@
 import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
+import { Clock } from '../src/common/clock';
 import { loadEnv } from '../src/common/env';
 import type { Role } from '../src/auth/auth.decorators';
 import { Db, DB } from '../src/db/db';
-import { users } from '../src/db/schema';
+import { books, copies, loans, reservations, users } from '../src/db/schema';
 import { TEST_DATABASE_URL } from './test-env';
+
+export class FakeClock extends Clock {
+  private current = new Date('2026-12-16T15:00:00Z'); // quarta-feira
+  now() {
+    return new Date(this.current);
+  }
+  set(iso: string) {
+    this.current = new Date(iso);
+  }
+}
 
 export async function createTestApp(overrides: Record<string, string> = {}) {
   const env = loadEnv({
@@ -19,11 +30,15 @@ export async function createTestApp(overrides: Record<string, string> = {}) {
     JOBS_ENABLED: 'false',
     ...overrides,
   });
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule.forRoot(env)] }).compile();
+  const clock = new FakeClock();
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule.forRoot(env)] })
+    .overrideProvider(Clock)
+    .useValue(clock)
+    .compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>({ logger: false });
   configureApp(app, env);
   await app.init();
-  return { app, env, db: app.get<Db>(DB), http: request(app.getHttpServer()) };
+  return { app, env, clock, db: app.get<Db>(DB), http: request(app.getHttpServer()) };
 }
 
 export type TestApp = Awaited<ReturnType<typeof createTestApp>>;
@@ -44,3 +59,34 @@ export async function loginAs(t: TestApp, role: Role, n = 0) {
 }
 
 export type Session = Awaited<ReturnType<typeof loginAs>>;
+
+let sequence = 0;
+
+export async function createBook(t: TestApp, quantity: number) {
+  const n = ++sequence;
+  const [book] = await t.db.insert(books).values({ title: `Livro ${n}`, author: 'Autor' }).returning();
+  const copyIds: string[] = [];
+  for (let i = 0; i < quantity; i++) {
+    const [copy] = await t.db.insert(copies).values({ bookId: book.id, code: `T-${n}-${i}` }).returning();
+    copyIds.push(copy.id);
+  }
+  return { bookId: book.id, copyIds };
+}
+
+/** Empréstimo direto no banco, em um livro à parte. */
+export async function insertLoan(t: TestApp, userId: string, dueOn: string, returnedAt?: string) {
+  const { bookId, copyIds } = await createBook(t, 1);
+  const [reservation] = await t.db
+    .insert(reservations)
+    .values({ userId, bookId, copyId: copyIds[0], status: 'picked_up' })
+    .returning();
+  if (!returnedAt) await t.db.update(copies).set({ state: 'loaned' }).where(eq(copies.id, copyIds[0]));
+  await t.db.insert(loans).values({
+    reservationId: reservation.id,
+    userId,
+    copyId: copyIds[0],
+    loanedAt: t.clock.now(),
+    dueOn,
+    returnedAt: returnedAt ? new Date(returnedAt) : null,
+  });
+}

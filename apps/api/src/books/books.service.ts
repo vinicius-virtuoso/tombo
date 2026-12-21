@@ -1,10 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { asc, count, eq, getTableColumns, sql } from 'drizzle-orm';
+import { Clock } from '../common/clock';
+import { Env, ENV } from '../common/env';
 import { AppError } from '../common/errors';
 import { withBookLock } from '../db/book-lock';
 import { Db, DB } from '../db/db';
 import { isUniqueViolation } from '../db/errors';
 import { books, copies } from '../db/schema';
+import { fillAvailableCopies } from '../reservations/queue';
 import { AddCopyDto, CreateBookDto, PageDto, UpdateBookDto, UpdateCopyDto } from './books.dto';
 
 const notFound = (what: string) => new AppError(404, 'NOT_FOUND', `${what} não encontrado.`);
@@ -18,7 +21,15 @@ const withCounts = {
 
 @Injectable()
 export class BooksService {
-  constructor(@Inject(DB) private readonly db: Db) {}
+  constructor(
+    @Inject(DB) private readonly db: Db,
+    @Inject(ENV) private readonly env: Env,
+    private readonly clock: Clock,
+  ) {}
+
+  private timing() {
+    return { now: this.clock.now(), holdHours: this.env.RESERVATION_HOLD_HOURS };
+  }
 
   async list({ limit, offset }: PageDto) {
     const items = await this.db
@@ -56,7 +67,9 @@ export class BooksService {
   addCopy(bookId: string, { code }: AddCopyDto) {
     return withBookLock(this.db, bookId, async (tx) => {
       try {
-        const [copy] = await tx.insert(copies).values({ bookId, code }).returning();
+        const [{ id }] = await tx.insert(copies).values({ bookId, code }).returning();
+        await fillAvailableCopies(tx, bookId, this.timing());
+        const [copy] = await tx.select().from(copies).where(eq(copies.id, id));
         return copy;
       } catch (error) {
         if (isUniqueViolation(error)) {
@@ -76,7 +89,9 @@ export class BooksService {
       if (copy.state !== 'available' && copy.state !== 'unavailable') {
         throw new AppError(409, 'INVALID_STATE', 'O exemplar está reservado ou emprestado.');
       }
-      const [updated] = await tx.update(copies).set({ state }).where(eq(copies.id, id)).returning();
+      await tx.update(copies).set({ state }).where(eq(copies.id, id));
+      await fillAvailableCopies(tx, found.bookId, this.timing());
+      const [updated] = await tx.select().from(copies).where(eq(copies.id, id));
       return updated;
     });
   }
