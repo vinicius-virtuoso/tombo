@@ -5,6 +5,7 @@ import { eq, sql } from 'drizzle-orm';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
+import { Mail, Mailer } from '../src/mail/mailer';
 import { Clock } from '../src/common/clock';
 import { loadEnv } from '../src/common/env';
 import type { Role } from '../src/auth/auth.decorators';
@@ -22,6 +23,15 @@ export class FakeClock extends Clock {
   }
 }
 
+export class FakeMailer extends Mailer {
+  sent: Mail[] = [];
+  failing = false;
+  async send(mail: Mail) {
+    if (this.failing) throw new Error('smtp fora do ar');
+    this.sent.push(mail);
+  }
+}
+
 export async function createTestApp(overrides: Record<string, string> = {}) {
   const env = loadEnv({
     DATABASE_URL: TEST_DATABASE_URL,
@@ -31,14 +41,17 @@ export async function createTestApp(overrides: Record<string, string> = {}) {
     ...overrides,
   });
   const clock = new FakeClock();
+  const mailer = new FakeMailer();
   const moduleRef = await Test.createTestingModule({ imports: [AppModule.forRoot(env)] })
     .overrideProvider(Clock)
     .useValue(clock)
+    .overrideProvider(Mailer)
+    .useValue(mailer)
     .compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>({ logger: false });
   configureApp(app, env);
   await app.init();
-  return { app, env, clock, db: app.get<Db>(DB), http: request(app.getHttpServer()) };
+  return { app, env, clock, mailer, db: app.get<Db>(DB), http: request(app.getHttpServer()) };
 }
 
 export type TestApp = Awaited<ReturnType<typeof createTestApp>>;
