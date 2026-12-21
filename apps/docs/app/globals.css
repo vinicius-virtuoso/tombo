@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+/* Identidade "Caderno", a mesma do app: papel pautado, caneta azul, marca-texto */
+@theme {
+  --color-bg: #fdfdfb;
+  --color-surface: #ffffff;
+  --color-surface-2: #eef4fd;
+  --color-line: #cfe0f5;
+  --color-fg: #1c2b6b;
+  --color-muted: #4c5a94;
+  --color-mark: #ffe45c;
+  --color-danger: #b9222a;
+  --font-hand: var(--font-gochi), cursive;
+  --font-sans: var(--font-lexend), system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+html { scroll-behavior: smooth; color-scheme: light; }
+body {
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  background: var(--color-bg) linear-gradient(var(--color-line) 1px, transparent 1px) 0 0 / 100% 32px;
+}
+h1, h2 { text-wrap: balance; }
+:focus-visible { outline: 3px solid var(--color-danger); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@layer components {
+  .btn, .btn-ghost {
+    display: inline-block; min-height: 44px; padding: 8px 22px; font-weight: 600; cursor: pointer;
+    border: 2.5px solid var(--color-fg); border-radius: 18px 6px 20px 8px / 8px 20px 6px 18px;
+    background: linear-gradient(var(--color-mark), var(--color-mark)) left / 0 100% no-repeat #fff;
+    transition: background-size .3s ease-out;
+  }
+  .btn { background-color: var(--color-mark); }
+  .btn:hover:not(:disabled), .btn-ghost:hover:not(:disabled) { background-size: 100% 100%; }
+  .btn:disabled, .btn-ghost:disabled { opacity: .55; cursor: default; }
+  .input { @apply w-full rounded-md border-2 border-fg bg-surface px-3 py-2 font-mono text-sm; }
+  .card { @apply rounded-md border-2 border-fg bg-surface p-4 sm:p-6; box-shadow: 0 14px 28px -20px var(--color-fg); }
+  .code { @apply overflow-x-auto rounded-md border border-line bg-surface-2 p-3 font-mono text-xs leading-relaxed; }
+}

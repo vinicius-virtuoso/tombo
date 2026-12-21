@@ -153,7 +153,7 @@ apps/docs   Next.js
 ```
 
 - A especificação OpenAPI é gerada a partir do código e dos schemas, sem interface Swagger. O `openapi.json` é **versionado no repositório**, e o CI falha se estiver desatualizado. Assim o build da documentação não precisa subir a API.
-- A documentação é gerada estaticamente desse arquivo: páginas por recurso, exemplos, painel "Executar", simulação e caixa de saída. Visual do portfólio: grafite, verde `#5eff9c`, fonte mono, tema escuro. Acessível por teclado.
+- A documentação é gerada estaticamente desse arquivo: páginas por recurso, exemplos, painel "Executar", simulação e caixa de saída. Visual: fundo grafite como o do portfólio e destaque âmbar `#ffb454` **[aprovado: cores de destaque diferentes das do portfólio; o tom é proposta]**, fonte mono, tema escuro. Acessível por teclado.
 
 ## 12. Testes e CI
 
