@@ -1,12 +1,15 @@
 import { Controller, DynamicModule, Get, Global, Inject, Module, OnApplicationShutdown } from '@nestjs/common';
 import { APP_PIPE } from '@nestjs/core';
 import { ZodValidationPipe } from 'nestjs-zod';
+import { AuthModule } from './auth/auth.module';
+import { Public } from './auth/auth.decorators';
 import { Clock, SystemClock } from './common/clock';
 import { Env, ENV } from './common/env';
 import { createDb, Db, DB } from './db/db';
 
 @Controller()
 class HealthController {
+  @Public()
   @Get('health')
   health() {
     return { status: 'ok' };
@@ -40,7 +43,7 @@ export class AppModule {
   static forRoot(env: Env): DynamicModule {
     return {
       module: AppModule,
-      imports: [CoreModule.forRoot(env)],
+      imports: [CoreModule.forRoot(env), AuthModule],
       controllers: [HealthController],
       providers: [{ provide: APP_PIPE, useClass: ZodValidationPipe }],
     };
