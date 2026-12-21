@@ -68,7 +68,7 @@ function EndpointDoc({ endpoint: e }: { endpoint: Endpoint }) {
         {e.responses.map((r) =>
           r.example === undefined ? (
             <p key={r.status} className="font-mono text-sm">
-              <span className={Number(r.status) < 400 ? 'text-accent' : 'text-warn'}>{r.status}</span>
+              <span className={Number(r.status) < 400 ? 'text-accent' : 'text-danger'}>{r.status}</span>
               <span className="text-muted">{Number(r.status) < 400 ? ' sem corpo' : ' erro'}</span>
             </p>
           ) : (

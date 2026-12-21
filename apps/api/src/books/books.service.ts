@@ -10,7 +10,7 @@ import { books, copies } from '../db/schema';
 import { fillAvailableCopies } from '../reservations/queue';
 import { AddCopyDto, CreateBookDto, PageDto, UpdateBookDto, UpdateCopyDto } from './books.dto';
 
-const notFound = (what: string) => new AppError(404, 'NOT_FOUND', `${what} não encontrado.`);
+const notFound = (message: string) => new AppError(404, 'NOT_FOUND', message);
 
 // colunas escritas por extenso: dentro da subconsulta o drizzle não qualifica a tabela externa
 const withCounts = {
@@ -44,7 +44,7 @@ export class BooksService {
 
   async detail(id: string) {
     const [book] = await this.db.select(withCounts).from(books).where(eq(books.id, id));
-    if (!book) throw notFound('Livro');
+    if (!book) throw notFound('Livro não encontrado.');
     const list = await this.db
       .select({ id: copies.id, code: copies.code, state: copies.state })
       .from(copies)
@@ -60,7 +60,7 @@ export class BooksService {
 
   async update(id: string, data: UpdateBookDto) {
     const [book] = await this.db.update(books).set(data).where(eq(books.id, id)).returning();
-    if (!book) throw notFound('Livro');
+    if (!book) throw notFound('Livro não encontrado.');
     return this.detail(id);
   }
 
@@ -82,7 +82,7 @@ export class BooksService {
 
   async updateCopy(id: string, { state }: UpdateCopyDto) {
     const [found] = await this.db.select().from(copies).where(eq(copies.id, id));
-    if (!found) throw notFound('Exemplar');
+    if (!found) throw notFound('Exemplar não encontrado.');
     return withBookLock(this.db, found.bookId, async (tx) => {
       // relê dentro do bloqueio: o estado pode ter mudado desde a primeira leitura
       const [copy] = await tx.select().from(copies).where(eq(copies.id, id));

@@ -10,7 +10,7 @@ import { fillAvailableCopies } from '../reservations/queue';
 import { dueDate, isBlocked } from '../reservations/rules';
 import { ListLoansDto } from './loans.dto';
 
-const notFound = (what: string) => new AppError(404, 'NOT_FOUND', `${what} não encontrado.`);
+const notFound = (message: string) => new AppError(404, 'NOT_FOUND', message);
 
 const summary = {
   id: loans.id,
@@ -35,7 +35,7 @@ export class LoansService {
       .select({ bookId: reservations.bookId })
       .from(reservations)
       .where(eq(reservations.id, reservationId));
-    if (!found) throw notFound('Reserva');
+    if (!found) throw notFound('Reserva não encontrada.');
 
     return withBookLock(this.db, found.bookId, async (tx) => {
       const now = this.clock.now();
@@ -68,7 +68,7 @@ export class LoansService {
       .from(loans)
       .innerJoin(copies, eq(copies.id, loans.copyId))
       .where(eq(loans.id, loanId));
-    if (!found) throw notFound('Empréstimo');
+    if (!found) throw notFound('Empréstimo não encontrado.');
 
     return withBookLock(this.db, found.bookId, async (tx) => {
       const now = this.clock.now();

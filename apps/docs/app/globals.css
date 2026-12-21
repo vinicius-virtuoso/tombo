@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* mesma paleta do portfólio */
+/* fundo grafite; destaque âmbar, próprio do Tombo */
 @theme {
   --color-bg: #17181b;
   --color-surface: #1e2024;
@@ -8,9 +8,8 @@
   --color-line: #31343a;
   --color-fg: #e8eaed;
   --color-muted: #9aa0a8;
-  --color-accent: #5eff9c;
-  --color-accent-ink: #06240f;
-  --color-warn: #ffcf6b;
+  --color-accent: #ffb454;
+  --color-accent-ink: #2a1600;
   --color-danger: #ff8b8b;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
   --font-sans: var(--font-inter), system-ui, sans-serif;
