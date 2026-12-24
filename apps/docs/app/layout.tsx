@@ -9,6 +9,7 @@ const hand = Gochi_Hand({ subsets: ['latin'], weight: '400', variable: '--font-g
 const sans = Lexend({ subsets: ['latin'], variable: '--font-lexend', display: 'swap' });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://docs.tombo.viniciusvirtuoso.com'),
   title: { default: 'Tombo | Documentação da API', template: '%s | Tombo' },
   description: 'API de empréstimo de livros com fila de reserva. Execute as rotas e veja a disputa pelo último exemplar.',
 };
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   <li key={tag.slug}><Link className={link} href={`/api/${tag.slug}`}>{tag.name}</Link></li>
                 ))}
                 <li><a className={link} href={REPO_URL}>Código no GitHub</a></li>
+                <li><a className={link} href="https://viniciusvirtuoso.com">Feito por Vinicius Virtuoso</a></li>
             </Menu>
           </header>
           <main id="conteudo" className="min-w-0 space-y-8">{children}</main>

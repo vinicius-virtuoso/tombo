@@ -6,6 +6,7 @@ const hand = Gochi_Hand({ subsets: ['latin'], weight: '400', variable: '--font-g
 const sans = Lexend({ subsets: ['latin'], variable: '--font-lexend', display: 'swap' });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://tombo.viniciusvirtuoso.com'),
   title: { default: 'Tombo | A biblioteca da escola saiu do caderno', template: '%s | Tombo' },
   description: 'Empréstimos, fila de espera e prazos da biblioteca escolar em um só lugar.',
 };
