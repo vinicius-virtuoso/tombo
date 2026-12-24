@@ -80,7 +80,8 @@ export default function Landing() {
       </main>
       <footer className="border-t-2 border-ink py-8 text-sm">
         O Tombo é um projeto de portfólio. <a className="underline" href={REPO}>Código</a> ·{' '}
-        <a className="underline" href={DOCS}>Documentação da API</a>
+        <a className="underline" href={DOCS}>Documentação da API</a> ·{' '}
+        <a className="underline" href="https://viniciusvirtuoso.com">Feito por Vinicius Virtuoso</a>
       </footer>
     </div>
   );
